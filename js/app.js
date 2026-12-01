@@ -124,7 +124,7 @@ const draw=()=>{
  if(cur)mark(cur);
 };
 let cur=null;
-const idle='<h2>Forever Profession Atlas</h2><p class="hint">All WoW Forever professions and how they connect.</p><ul class="ky" style="margin-top:12px"><li>Click a card to see its connections and details.</li><li>Click anywhere else to go back.</li></ul>';
+const idle='<h2>Forever Profession Atlas</h2><p class="hint">All WoW Forever professions and how they connect.</p><p class="hint">Click a profession to see an overview and how it connects to other professions.</p>';
 const mark=id=>{
  const on=new Set([id]);
  ln.querySelectorAll('.edge').forEach(p=>{const opt=p.classList.contains('opt');const h=p.dataset.a===id||p.dataset.b===id;p.classList.toggle('on',h);p.classList.toggle('show',opt&&h);if(h){on.add(p.dataset.a);on.add(p.dataset.b)}});
