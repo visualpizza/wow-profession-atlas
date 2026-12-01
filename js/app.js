@@ -131,11 +131,13 @@ const mark=id=>{
  map.querySelectorAll('.node,.out').forEach(n=>n.classList.toggle('on',on.has(n.dataset.id)));
  map.classList.add('dim');
 };
+// {q|Name} in standouts: item name in its WoW quality colour (e epic, r rare, u uncommon, c common/unconfirmed)
+const qi=s=>s.replace(/\{([ercu])\|([^}]+)\}/g,'<b class="q$1">$2</b>');
 const sel=id=>{
  if(cur===id)return clear();
  cur=id;mark(id);aside.classList.add('sel');if(pRaf){cancelAnimationFrame(pRaf);pRaf=0}pT=null;panel.scrollTop=0;aside.style.setProperty('--k',COL[id]);aside.style.setProperty('--frame',frame(id));aside.style.setProperty('--sk',COL[id]);panel.style.overflow='hidden';void panel.offsetHeight;panel.style.overflow='';
  const d=N[id];
- panel.innerHTML='<div class="hd">'+ic(id,19)+'<div><h2>'+d.n+'</h2><span class="tp">'+d.t+'</span></div></div><div class="dt"><dl><dt>Makes</dt><dd>'+d.m+'</dd><dt>Needs</dt><dd>'+d.nd+'</dd><dt>Supplies Profession</dt><dd>'+d.fd+'</dd></dl>'+(d.camp?'<h4>Camp features</h4><p class="sub">Buff values at level 60</p><ul class="cf">'+d.camp.map(c=>'<li><span class="md" title="Required skill '+c[0]+'">'+c[0]+'</span><div><b>'+c[1]+'</b><span>'+c[2]+'</span><small>'+(c[3]==='Trainer'||c[3]==='Known from the start'?c[3]:'<span class="bp">Blueprint:</span> '+c[3])+'</small></div></li>').join('')+'</ul>':'')+(d.key?'<h4>Late-game standouts</h4><ul class="ky">'+d.key.map(k=>'<li>'+k+'</li>').join('')+'</ul>':'')+(d.x?'<p class="nt">'+d.x+'</p>':'')+'</div>';
+ panel.innerHTML='<div class="hd">'+ic(id,19)+'<div><h2>'+d.n+'</h2><span class="tp">'+d.t+'</span></div></div><div class="dt"><dl><dt>Makes</dt><dd>'+d.m+'</dd><dt>Needs</dt><dd>'+d.nd+'</dd><dt>Supplies Profession</dt><dd>'+d.fd+'</dd></dl>'+(d.camp?'<h4>Camp features</h4><p class="sub">Buff values at level 60</p><ul class="cf">'+d.camp.map(c=>'<li><span class="md" title="Required skill '+c[0]+'">'+c[0]+'</span><div><b>'+c[1]+'</b><span>'+c[2]+'</span><small>'+(c[3]==='Trainer'||c[3]==='Known from the start'?c[3]:'<span class="bp">Blueprint:</span> '+c[3])+'</small></div></li>').join('')+'</ul>':'')+(d.key?'<h4>Late-game standouts</h4><ul class="ky">'+d.key.map(k=>'<li>'+(Array.isArray(k)?'<b class="kn">'+qi(k[0])+'</b><span class="kd">'+qi(k[1])+'</span>':'<span class="kd">'+qi(k)+'</span>')+'</li>').join('')+'</ul>':'')+(d.x?'<p class="nt">'+d.x+'</p>':'')+'</div>';
 };
 const clear=()=>{cur=null;aside.classList.remove('sel');aside.style.removeProperty('--k');aside.style.removeProperty('--frame');aside.style.removeProperty('--sk');panel.style.overflow='hidden';void panel.offsetHeight;panel.style.overflow='';map.classList.remove('dim');map.querySelectorAll('.on,.show').forEach(n=>n.classList.remove('on','show'));panel.innerHTML=idle};
 panel.innerHTML=idle;
