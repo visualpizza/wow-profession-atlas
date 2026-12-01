@@ -111,25 +111,27 @@ let lpK=null,lpPin=false,lpT=0;
 const QC=['qp','qc','qu','qr','qe'];
 const lpEdge=k=>ln.querySelector('.edge[data-k="'+k+'"]');
 const lpLive=g=>g&&g.getClientRects().length&&!(map.classList.contains('dim')&&!g.classList.contains('on'));
+// The row sits right beside the line and may cover cards (owner's call). It acts like an overlay: its anchor is the middle of
+// the stretch of the line's own part that is on screen, so on long lines it follows the viewport (re-placed on scroll).
 const lpPlace=k=>{
  const g=lpEdge(k);if(!lpLive(g))return lpHide();
- const ms=document.getElementById('meas');ms.setAttribute('d',g.querySelector('.hit').getAttribute('d'));
- const L=ms.getTotalLength(),p=ms.getPointAtLength(L/2),p1=ms.getPointAtLength(Math.max(0,L/2-4)),p2=ms.getPointAtLength(Math.min(L,L/2+4));
+ const hp=g.querySelector('.hit'),L=hp.getTotalLength(),m=map.getBoundingClientRect(),vh=innerHeight,pad=8;
+ let a=-1,ba=0,bb=-1;
+ for(let t=0;t<=L+3;t+=4){const q=hp.getPointAtLength(Math.min(t,L)),y=q.y+m.top;if(y>=pad&&y<=vh-pad){if(a<0)a=t;if(Math.min(t,L)-a>bb-ba){ba=a;bb=Math.min(t,L)}}else a=-1}
+ const tm=bb<0?L/2:(ba+bb)/2,p=hp.getPointAtLength(tm),p1=hp.getPointAtLength(Math.max(0,tm-4)),p2=hp.getPointAtLength(Math.min(L,tm+4));
  const hor=Math.abs(p2.x-p1.x)>=Math.abs(p2.y-p1.y);lp.classList.toggle('col',!hor);
- const w=lp.offsetWidth,h=lp.offsetHeight,m=map.getBoundingClientRect();
- const bx=[...map.querySelectorAll('.node,.out,#campbox,.sec h3')].map(n=>{const r=n.getBoundingClientRect();return[r.left-m.left,r.top-m.top,r.right-m.left,r.bottom-m.top]});
- const cost=(x,y)=>{let s=0;for(const b of bx){const ix=Math.min(x+w,b[2])-Math.max(x,b[0]),iy=Math.min(y+h,b[3])-Math.max(y,b[1]);if(ix>0&&iy>0)s+=ix*iy}if(x<0)s-=x*h*4;if(x+w>m.width)s+=(x+w-m.width)*h*4;if(y<0)s-=y*w*4;return s};
- // Try both sides of the line, sliding along it and stepping away from it; small moves cost a little, covering cards costs a lot
- let best=null;
- for(const gap of[10,24,38,52,66])for(let sh=0;sh<=240;sh+=8)for(const sg of sh?[1,-1]:[1])for(const side of[1,-1]){
-  const x=hor?p.x-w/2+sg*sh:(side<0?p.x-gap-w:p.x+gap),y=hor?(side<0?p.y-gap-h:p.y+gap):p.y-h/2+sg*sh,s=cost(x,y)+sh*2+(gap-10)*3;
-  if(!best||s<best.s)best={s,x,y}}
- lp.style.left=Math.round(best.x)+'px';lp.style.top=Math.round(best.y)+'px'};
+ const w=lp.offsetWidth,h=lp.offsetHeight,gap=6,cl=(v,lo,hi)=>Math.max(lo,Math.min(Math.max(lo,hi),v));
+ // Above horizontal parts, right of vertical ones; the other side when there's no room in the map
+ let x,y;if(hor){x=p.x-w/2;y=p.y-gap-h;if(y<0)y=p.y+gap}else{x=p.x+gap;y=p.y-h/2;if(x+w>m.width)x=p.x-gap-w}
+ // Keep it inside the map and on screen
+ x=cl(x,0,m.width-w);y=cl(y,Math.max(0,pad-m.top),Math.min(m.height,vh-pad-m.top)-h);
+ lp.style.left=Math.round(x)+'px';lp.style.top=Math.round(y)+'px'};
+let lpR=0;addEventListener('scroll',()=>{if(lpK&&!lpR)lpR=requestAnimationFrame(()=>{lpR=0;if(lpK)lpPlace(lpK)})},{passive:true});
 const lpShow=(k,pin)=>{
  const its=EI[k],g=lpEdge(k);if(!its||!lpLive(g))return;
  clearTimeout(lpT);
  if(lpK&&lpK!==k){const o=lpEdge(lpK);if(o)o.classList.remove('hov')}
- if(lpK!==k){lpK=k;gHide();lp.innerHTML=its.map(i=>'<img src="img/items/'+IT[i][2]+'.jpg" alt="'+IT[i][0]+'" data-i="'+i+'" width="36" height="36" class="iq'+IT[i][1]+'">').join('')}
+ if(lpK!==k){lpK=k;gHide();lp.style.setProperty('--frame',frame(k.split('>')[0]));lp.innerHTML=its.map(i=>'<img src="img/items/'+IT[i][2]+'.jpg" alt="'+IT[i][0]+'" data-i="'+i+'" width="36" height="36" class="iq'+IT[i][1]+'">').join('')}
  lpPin=!!pin;lp.classList.toggle('pin',lpPin);lp.hidden=false;g.classList.add('hov');lpPlace(k)};
 const lpHide=()=>{clearTimeout(lpT);if(lpK){const g=lpEdge(lpK);if(g)g.classList.remove('hov');if(gOn&&lp.contains(gOn))gHide()}lpK=null;lpPin=false;lp.hidden=true};
 const lpLater=()=>{clearTimeout(lpT);lpT=setTimeout(()=>{if(!lpPin)lpHide()},150)};
