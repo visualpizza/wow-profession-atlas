@@ -138,11 +138,11 @@ ench:{n:"Enchanting",k:"c",t:"Crafting · primary",fr:"From old gear, crafted ge
  camp:[[20,"Enchanted Lute","+308 armor, +13 all stats, +22 all resistances; doesn\'t stack with Mark of the Wild","Trainer"],[140,"Arcane Salvager","More efficient disenchanting","Shade of the Archmage, City of Dalaran"],[300,"Arcane Forge","Workstation for 10 recipes","Nanaya, Shaper's Terrace"]],
  key:["14 class relics for paladins, shamans and druids; most bind to the enchanter","{c|Libram of Holy Alacrity}, {r|Totem of Thunder} and {r|Idol of the Dream} need the {c|Arcane Forge}",["{r|Brilliant Wand}","+7 intellect and +9 spell power, a top pre-raid wand for casters (skill 275)"],"Caster staves like the {c|Radiant Staff} (+19 stamina, +19 intellect) and {r|Dreamstaff} (+19 stamina, +19 spirit)","Five new necklace enchants: strength, agility, spell power, healing or defense","Personal ring enchants only the enchanter can use, growing stronger with level"]}};
 const S=[
-{h:'Metal',src:[['mining','1 / span 2']],cr:[['bs','Plate, mail, weapons, shields, rods',1],['eng','Bombs, gadgets, guns, scopes',2]]},
+{h:'Metal',src:[['mining','1 / span 2']],cr:[['bs','Plate and mail armor, weapons, shields, rods',1],['eng','Explosives, gadgets, guns, scopes, headgear',2]]},
 {h:'Plants',src:[['herb','1 / span 2']],cr:[['alch','Potions, elixirs, flasks, transmutes',1],['fa','Bandages, anti-venoms, healing potions',2]]},
-{h:'Loot',src:[['cloth',1],['de',2],['meat',3]],cr:[['tail','Cloth armor, shirts, bags',1],['ench','Enchants, now also necks, plus relics, wands, staves',2]]},
+{h:'Loot',src:[['cloth',1],['de',2],['meat',3]],cr:[['tail','Cloth armor, shirts, cloaks, bags',1],['ench','Enchants, now also necks, plus relics, wands, staves',2]]},
 {h:'Food',src:[['fish',1]],cr:[['cook','Stat food, drinks, campfires',1]]},
-{h:'Leather',src:[['skin',1]],cr:[['lw','Leather and mail armor, kits, bags',1]]}];
+{h:'Leather',src:[['skin',1]],cr:[['lw','Leather and mail armor, kits, quivers, bags',1]]}];
 const E=[['mining','bs'],['mining','eng'],['herb','alch'],['herb','fa'],['skin','lw'],['fish','cook'],['cloth','tail'],['de','ench'],
 ['cloth','fa',0,'L',0,14],['meat','cook',0,'L',0,-14],['mining','ench',1],['mining','alch',1],['skin','bs',1],['skin','eng',1],['skin','tail',1],
 ['bs','ench',1,'R',54,0],['tail','ench',1,'R',24,-14],['lw','ench',1,'R',40,14],['alch','eng',1,'R',24,0],['alch','bs',1,'R',24,12]];
