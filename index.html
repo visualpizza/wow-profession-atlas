@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WoW Forever Profession Atlas</title>
+<meta name="description" content="Fan-made map of all WoW Forever professions: what they make, what they need, who they supply, camp features and late-game standouts.">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Alegreya+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+
+<div class="main">
+<section class="map" id="map" aria-label="Profession map">
+<svg class="lines" id="lines" aria-hidden="true"></svg><svg width="0" height="0" style="position:absolute;visibility:hidden" aria-hidden="true"><path id="meas"/></svg>
+<div id="secs"></div>
+<button class="camp tt" data-id="cook" type="button" id="campbox">
+<svg viewBox="0 0 44 44" aria-hidden="true"><path d="M8 38 L36 30 M8 30 L36 38" stroke="#8a5a32" stroke-width="4" stroke-linecap="round"/><path d="M22 6 C28 14 32 20 28 28 C26 32 18 32 16 28 C12 20 18 16 22 6Z" fill="#f07a3e"/><path d="M22 16 C25 21 26 25 24 28 C23 30 20 30 19 28 C18 24 20 21 22 16Z" fill="#ffd36b"/></svg>
+<span><b>The campfire</b><br>Every camp feature needs a campfire nearby. Campfires hold 3, 5 or 10 features as the cook levels up. Each player can place one camp feature at a time. Higher features replace the one before and keep its buff, except Engineering's workbench.</span>
+</button>
+</section>
+
+<footer>
+<details class="src">
+<summary>Data from 9 guides, checked November 2026</summary>
+<ul>
+<li><a href="https://allthings.how/?p=335914">allthings.how: every profession and camp feature</a></li>
+<li><a href="https://rankedboost.com/world-of-warcraft/forever/professions/">RankedBoost: profession pairs and file-confirmed changes</a></li>
+<li><a href="https://www.icy-veins.com/wow-forever/professions-overview">Icy Veins: WoW Forever profession guide</a></li>
+<li><a href="https://www.zockify.com/forever/professions/">Zockify: professions in WoW Forever</a></li>
+<li><a href="https://www.wow-professions.com/forever/camping-guide">wow-professions.com: camp items and blueprint drops</a></li>
+<li><a href="https://rankedboost.com/world-of-warcraft/forever/professions/bonuses/">RankedBoost: profession bonuses, camp objects and relics</a></li>
+<li><a href="https://senseos.gg/guides/wow-forever/camping/">Senseos: camping and patch changes</a></li>
+<li><a href="https://epiccarry.com/blogs/wow-forever-blacksmithing-guide/">EpicCarry: blacksmithing best-in-slot crafts</a></li>
+<li><a href="https://overgear.com/guides/wow-forever/leatherworking-overview/">Overgear: leatherworking overview</a></li>
+</ul>
+</details>
+<p class="fan">Fan-made reference, not affiliated with Blizzard Entertainment.</p>
+</footer>
+<aside class="aside tt" aria-live="polite">
+<div id="panel"></div>
+
+</aside>
+</div>
+
+
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

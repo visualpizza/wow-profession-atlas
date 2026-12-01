@@ -1,0 +1,13 @@
+# Only the files GitHub Pages needs are committed. Everything else stays local.
+/*
+!/.gitignore
+!/.nojekyll
+!/index.html
+!/favicon.svg
+!/css/
+!/js/
+
+# OS clutter inside the kept folders
+.DS_Store
+Thumbs.db
+desktop.ini
