@@ -171,7 +171,7 @@ aside.addEventListener('wheel',e=>{
 },{passive:false});
 
 map.addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(b&&b.matches('button'))sel(b.dataset.id)});
-document.addEventListener('click',e=>{if(cur&&!e.target.closest('button[data-id]')&&!e.target.closest('.aside')&&!e.target.closest('.gl')&&!e.target.closest('a'))clear()});
+document.addEventListener('click',e=>{if(cur&&!e.target.closest('button[data-id]')&&!e.target.closest('.aside')&&!e.target.closest('.gl')&&!e.target.closest('a,summary'))clear()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){gHide();if(cur)clear()}});
 const fromH=go=>{const h=decodeURIComponent(location.hash.slice(1));if(N[h]){if(cur!==h)sel(h);if(go){const c=map.querySelector('button.node[data-id="'+h+'"]');if(c)c.scrollIntoView({block:'center',behavior:'instant'})}}else if(cur)clear()};
 addEventListener('hashchange',()=>fromH(0));
