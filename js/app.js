@@ -82,7 +82,7 @@ meat:{c:c=>c,w:2.6,o:c=>O(6.2,6.8,1.5,c)+O(6.2,9.2,1.5,c)+O(9.8,6.8,1.5,c)+O(9.8
 de:{c:c=>shade(c,-.45),w:1.6,o:c=>F('M8 3.6L10 8L8 12.4L6 8Z',c)+'<path d="M8 3.6V12.4" stroke="#fff" stroke-opacity=".5" stroke-width=".7"/>'}};
 const tile=id=>'url("data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="24" height="12" viewBox="0 0 24 12"><rect width="24" height="12" fill="'+DK+'"/>'+MOT[id](COL[id])+'<g transform="translate(12 0)">'+MOT[id](COL[id])+'</g></svg>')+'")';
 const vars=id=>'--k:'+COL[id]+';--frame:'+frame(id).replace(/"/g,"'");
-const ICN={},ic=(id,s=15)=>ICN[id+s]?'<img class="pi" data-ic="'+id+'" src="'+ICN[id+s]+'" alt="">':'<svg class="pi" data-ic="'+id+'" viewBox="0 0 30 30" aria-hidden="true">'+I[id]+'</svg>';
+const ic=id=>'<img class="pi" src="img/prof/'+I[id][0]+'.jpg" alt="" width="56" height="56" style="--q:'+I[id][1]+'">';
 const card=(id,r,col)=>{const d=N[id];return '<button type="button" class="node tt '+d.k+'" data-id="'+id+'" style="grid-row:'+r+';grid-column:'+col+';'+vars(id)+'">'+ic(id)+'<span><span class="nm">'+d.n+'</span><span class="tp">'+d.t.split(' · ')[0]+'</span>'+(d.fr?'<span class="fr">'+d.fr+'</span>':'')+'</span></button>'};
 document.getElementById('secs').outerHTML=S.map(s=>{
  const src=s.src.map(p=>card(p[0],p[1],1)).join('');
@@ -218,7 +218,7 @@ const sel=id=>{
  if(cur===id)return clear();
  cur=id;setH(id);lpHide();mark(id);aside.classList.add('sel');if(pRaf){cancelAnimationFrame(pRaf);pRaf=0}pT=null;panel.scrollTop=0;aside.style.setProperty('--k',COL[id]);aside.style.setProperty('--frame',frame(id));aside.style.setProperty('--sk',COL[id]);panel.style.overflow='hidden';void panel.offsetHeight;panel.style.overflow='';
  const d=N[id];
- panel.innerHTML='<div class="hd">'+ic(id,19)+'<div><h2>'+d.n+'</h2><span class="tp">'+d.t+'</span></div></div><div class="dt"><dl><dt>Produces</dt><dd>'+d.m+'</dd><dt>'+(d.k==='g'||d.k==='o'||id==='fish'?'Needs':'Consumes')+'</dt><dd>'+d.nd+'</dd><dt>Needed by</dt><dd>'+d.fd+'</dd></dl>'+(d.camp?'<h4>Camp features</h4><p class="sub">Buff values at level 60</p><ul class="cf">'+d.camp.map(c=>'<li><span class="md" title="Required skill '+c[0]+'">'+c[0]+'</span><div><b>'+c[1]+'</b><span>'+c[2]+'</span><small>'+(c[3]==='Trainer'||c[3]==='Known from the start'?c[3]:'<span class="bp">Blueprint:</span> '+c[3])+'</small></div></li>').join('')+'</ul>':'')+(d.key?'<h4>Late-game standouts</h4><ul class="ky">'+d.key.map(k=>'<li>'+(Array.isArray(k)?'<b class="kn">'+qi(k[0])+'</b><span class="kd">'+qi(k[1])+'</span>':'<span class="kd">'+qi(k)+'</span>')+'</li>').join('')+'</ul>':'')+(d.x?'<p class="nt">'+d.x+'</p>':'')+'</div>';
+ panel.innerHTML='<div class="hd">'+ic(id)+'<div><h2>'+d.n+'</h2><span class="tp">'+d.t+'</span></div></div><div class="dt"><dl><dt>Produces</dt><dd>'+d.m+'</dd><dt>'+(d.k==='g'||d.k==='o'||id==='fish'?'Needs':'Consumes')+'</dt><dd>'+d.nd+'</dd><dt>Needed by</dt><dd>'+d.fd+'</dd></dl>'+(d.camp?'<h4>Camp features</h4><p class="sub">Buff values at level 60</p><ul class="cf">'+d.camp.map(c=>'<li><span class="md" title="Required skill '+c[0]+'">'+c[0]+'</span><div><b>'+c[1]+'</b><span>'+c[2]+'</span><small>'+(c[3]==='Trainer'||c[3]==='Known from the start'?c[3]:'<span class="bp">Blueprint:</span> '+c[3])+'</small></div></li>').join('')+'</ul>':'')+(d.key?'<h4>Late-game standouts</h4><ul class="ky">'+d.key.map(k=>'<li>'+(Array.isArray(k)?'<b class="kn">'+qi(k[0])+'</b><span class="kd">'+qi(k[1])+'</span>':'<span class="kd">'+qi(k)+'</span>')+'</li>').join('')+'</ul>':'')+(d.x?'<p class="nt">'+d.x+'</p>':'')+'</div>';
  gHide();panel.querySelectorAll('h4').forEach(gloss);gloss(panel);// headings first, so "Camp features" carries the hint in every panel, Cooking included
 };
 const clear=()=>{cur=null;setH();lpHide();aside.classList.remove('sel');aside.style.removeProperty('--k');aside.style.removeProperty('--frame');aside.style.removeProperty('--sk');panel.style.overflow='hidden';void panel.offsetHeight;panel.style.overflow='';map.classList.remove('dim');map.querySelectorAll('.on,.show').forEach(n=>n.classList.remove('on','show'));hits();gHide();panel.innerHTML=idle};
@@ -266,12 +266,7 @@ if(document.fonts)document.fonts.ready.then(draw);
  ids.forEach((id,i)=>{if(fr[i])PIX[id]='url("'+fr[i]+'")'});
  if(PIX.frame)document.documentElement.style.setProperty('--fn',PIX.frame);
  document.querySelectorAll('.node[data-id]').forEach(n=>{const f=PIX[n.dataset.id];if(f)n.style.setProperty('--frame',f)});
- const iv=Object.keys(I).flatMap(id=>[15,19].map(s=>[id,s]));
- const ir=await Promise.all(iv.map(([id,s])=>raster('<svg xmlns="http://www.w3.org/2000/svg" width="'+s+'" height="'+s+'" viewBox="0 0 30 30">'+I[id]+'</svg>',s)));
- iv.forEach(([id,s],i)=>{if(ir[i])ICN[id+s]=ir[i]});
- document.querySelectorAll('svg.pi').forEach(e=>{const s=e.closest('.hd')?19:15,id=e.dataset.ic;if(ICN[id+s])e.outerHTML=ic(id,s)});
  const cb=document.getElementById('campbox');if(PIX.cook)cb.style.setProperty('--frame',PIX.cook);
- const cs=cb.querySelector('svg');if(cs){const s=cs.cloneNode(true);s.setAttribute('xmlns','http://www.w3.org/2000/svg');s.setAttribute('width','22');s.setAttribute('height','22');const p=await raster(s.outerHTML,22);if(p){const im=new Image();im.src=p;im.alt='';im.className='cf';cs.replaceWith(im)}}
  if(cur&&PIX[cur])aside.style.setProperty('--frame',PIX[cur]);
  const oi=Object.keys(LS).filter(id=>LS[id].o);
  const or=await Promise.all(oi.map(id=>raster('<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 16 16">'+LS[id].o(COL[id])+'</svg>',10)));

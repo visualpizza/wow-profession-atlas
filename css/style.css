@@ -23,7 +23,6 @@ a{color:var(--gold)}
 .node:hover{top:-1px;filter:brightness(1.18)}
 .scr .map{pointer-events:none}
 .node:focus-visible{outline:2px solid var(--gold);outline-offset:4px}
-.node .pi{flex:none;width:30px;height:30px;image-rendering:pixelated;filter:drop-shadow(0 2px 0 #000)}
 .nm{display:block;font-size:var(--nm,18px);line-height:1.15;white-space:nowrap;color:var(--k);text-shadow:0 1px 0 #000}
 .node>span{flex:1 1 auto;min-width:0}
 .tp{display:block;font-size:calc(var(--nm,18px)*.78);color:var(--mute);white-space:nowrap}
@@ -37,8 +36,12 @@ a{color:var(--gold)}
 .edge.opt{display:none}
 .edge.opt.show{display:inline}
 .camp{z-index:2;display:flex;gap:16px;align-items:center;padding:6px 10px;cursor:pointer;color:var(--ink);font:inherit;text-align:left;width:100%}
-.camp svg,.camp .cf{flex:none;width:44px;height:44px}
-.camp .cf{image-rendering:pixelated}
+.node .pi{flex:none;width:30px;height:30px}
+.hd .pi{flex:none;width:38px;height:38px;margin-left:1px} /* the 1px ring sits outside the icon; #panel scrolls with no left padding and would clip it */
+.camp .cf{flex:none;width:44px;height:44px}
+/* Real WoW icons (img/prof/), scaled down smoothly from 56px, with the item border from the line rows (.lpop img):
+   a black edge plus a 1px ring in the icon's dominant colour (--q, from I in data.js) */
+.pi,.camp .cf{box-sizing:border-box;border:1px solid #000;box-shadow:0 0 0 1px var(--q,#4a4a55);border-radius:2px}
 .camp b{font-family:Marcellus,serif;font-weight:400;color:var(--gold);font-size:19px}
 .aside{--fw:24px;z-index:3;padding:8px 10px}
 .aside h2{font-size:25px;color:var(--gold);line-height:1.1;text-shadow:0 1px 0 #000}
@@ -78,7 +81,6 @@ html::-webkit-scrollbar-thumb:hover{background:linear-gradient(90deg,#3a3a44,#d6
 .qe{color:#a335ee}.qr{color:#0070dd}.qu{color:#1eff00}.qc{color:var(--ink)}
 .dt .nt{margin-top:12px;font-size:16px;color:var(--gold);font-style:italic}
 .hd{display:flex;gap:12px;align-items:center}
-.hd .pi{flex:none;width:38px;height:38px;image-rendering:pixelated;filter:drop-shadow(0 2px 0 #000)}
 .hint{color:var(--ink);margin:10px 0 0}
 .gl{text-decoration:underline dotted 1px;text-decoration-color:color-mix(in srgb,currentColor 55%,transparent);text-underline-offset:3px;cursor:help}
 .gl:focus-visible{outline:1px solid var(--gold);outline-offset:2px;border-radius:2px}
