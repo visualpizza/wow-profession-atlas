@@ -181,6 +181,19 @@ let dRaf=0;const ro=new ResizeObserver(()=>{if(!dRaf)dRaf=requestAnimationFrame(
 let sT=0;addEventListener('scroll',()=>{gHide();if(!sT)document.documentElement.classList.add('scr');clearTimeout(sT);sT=setTimeout(()=>{sT=0;document.documentElement.classList.remove('scr')},150)},{passive:true});
 
 if(document.fonts)document.fonts.ready.then(draw);
+// Footer "Last updated": date of the latest commit on main, from GitHub's public API, in the viewer's local time.
+// Cached for 30 minutes per tab (the API allows 60 requests an hour per visitor). If the request fails, the line stays hidden.
+(async()=>{
+ const el=document.getElementById('upd');if(!el)return;
+ const K='atlas-upd',M=['January','February','March','April','May','June','July','August','September','October','November','December'];
+ let iso=null;
+ try{const c=JSON.parse(sessionStorage.getItem(K)||'null');if(c&&Date.now()-c.t<18e5)iso=c.d}catch(e){}
+ if(!iso)try{const r=await fetch('https://api.github.com/repos/visualpizza/wow-profession-atlas/commits?sha=main&per_page=1',{headers:{Accept:'application/vnd.github+json'}});if(r.ok){iso=(await r.json())[0].commit.committer.date;try{sessionStorage.setItem(K,JSON.stringify({t:Date.now(),d:iso}))}catch(e){}}}catch(e){}
+ const d=iso&&new Date(iso);if(!d||isNaN(d))return;
+ const p=n=>String(n).padStart(2,'0'),h=d.getHours()%12||12;
+ el.textContent='Last updated: '+p(d.getDate())+' '+M[d.getMonth()]+' '+d.getFullYear()+' '+p(h)+':'+p(d.getMinutes())+' '+(d.getHours()<12?'am':'pm');
+ el.hidden=false;
+})();
 (async()=>{
  const ids=Object.keys(TS);
  const fr=await Promise.all(ids.map(id=>raster(frameS(id,id==='frame'?'#888':undefined),36)));

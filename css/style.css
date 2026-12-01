@@ -92,6 +92,7 @@ footer ul{padding-left:18px;margin:10px 0 4px}
 .src[open] summary::before{transform:rotate(90deg)}
 .src summary:hover{color:#8c8c96}
 .fan{margin:6px 0 0}
+.upd{margin:0 0 6px}
 footer{font-size:13px;color:#6c6c76}
 footer a{color:#8c8c96}
 footer a.made{color:inherit;text-decoration:underline;text-underline-offset:2px}
