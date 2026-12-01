@@ -90,6 +90,19 @@ document.getElementById('secs').outerHTML=S.map(s=>{
  return '<div class="sec tt"><h3>'+s.h+'</h3><div class="grid">'+src+cr+'</div></div>'}).join('');
 const map=document.getElementById('map'),ln=document.getElementById('lines'),panel=document.getElementById('panel');
 const aside=document.querySelector('.aside');
+// Glossary hints (G in data.js): the first match of each term per text block becomes <span class="gl">; one shared fixed tooltip shows the hint, so the scrolling panel can't clip it
+const gtip=document.createElement('div');gtip.id='gtip';gtip.setAttribute('role','tooltip');gtip.hidden=true;document.body.appendChild(gtip);
+let gOn=null;
+const gloss=root=>G.forEach(([re,h],i)=>{if(root.querySelector('.gl[data-g="'+i+'"]'))return;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;while((n=w.nextNode())){if(n.parentNode.closest('.gl'))continue;const m=re.exec(n.data);if(!m)continue;const t=n.splitText(m.index);t.splitText(m[0].length);const s=document.createElement('span');s.className='gl';s.dataset.g=i;if(!root.closest('button'))s.tabIndex=0;t.replaceWith(s);s.appendChild(t);break}});
+const gShow=s=>{if(gOn&&gOn!==s)gOn.removeAttribute('aria-describedby');gOn=s;gtip.textContent=G[s.dataset.g][1];gtip.hidden=false;s.setAttribute('aria-describedby','gtip');const r=s.getBoundingClientRect(),t=gtip.getBoundingClientRect(),vw=document.documentElement.clientWidth;let y=r.top-t.height-8;if(y<8)y=r.bottom+8;gtip.style.left=Math.max(8,Math.min(vw-t.width-8,r.left+r.width/2-t.width/2))+'px';gtip.style.top=y+'px'};
+const gHide=()=>{if(!gOn)return;gOn.removeAttribute('aria-describedby');gOn=null;gtip.hidden=true};
+map.querySelectorAll('.out').forEach(gloss);gloss(document.querySelector('#campbox>span'));
+document.addEventListener('mouseover',e=>{const s=e.target.closest&&e.target.closest('.gl');if(s&&s!==gOn)gShow(s)});
+document.addEventListener('mouseout',e=>{const s=e.target.closest&&e.target.closest('.gl');if(s&&s===gOn&&!s.contains(e.relatedTarget)&&document.activeElement!==s)gHide()});
+document.addEventListener('focusin',e=>{if(e.target.classList&&e.target.classList.contains('gl'))gShow(e.target)});
+document.addEventListener('focusout',e=>{if(e.target===gOn)gHide()});
+document.addEventListener('click',e=>{const s=e.target.closest('.gl');if(s&&!s.closest('button'))gShow(s);else gHide()});
+panel.addEventListener('scroll',gHide,{passive:true});
 const el=id=>map.querySelector('.node[data-id="'+id+'"]');
 const cols=[...new Set(E.map(e=>e[2]))];
 const fit=()=>{
@@ -140,8 +153,9 @@ const sel=id=>{
  cur=id;setH(id);mark(id);aside.classList.add('sel');if(pRaf){cancelAnimationFrame(pRaf);pRaf=0}pT=null;panel.scrollTop=0;aside.style.setProperty('--k',COL[id]);aside.style.setProperty('--frame',frame(id));aside.style.setProperty('--sk',COL[id]);panel.style.overflow='hidden';void panel.offsetHeight;panel.style.overflow='';
  const d=N[id];
  panel.innerHTML='<div class="hd">'+ic(id,19)+'<div><h2>'+d.n+'</h2><span class="tp">'+d.t+'</span></div></div><div class="dt"><dl><dt>Makes</dt><dd>'+d.m+'</dd><dt>Needs</dt><dd>'+d.nd+'</dd><dt>Supplies Profession</dt><dd>'+d.fd+'</dd></dl>'+(d.camp?'<h4>Camp features</h4><p class="sub">Buff values at level 60</p><ul class="cf">'+d.camp.map(c=>'<li><span class="md" title="Required skill '+c[0]+'">'+c[0]+'</span><div><b>'+c[1]+'</b><span>'+c[2]+'</span><small>'+(c[3]==='Trainer'||c[3]==='Known from the start'?c[3]:'<span class="bp">Blueprint:</span> '+c[3])+'</small></div></li>').join('')+'</ul>':'')+(d.key?'<h4>Late-game standouts</h4><ul class="ky">'+d.key.map(k=>'<li>'+(Array.isArray(k)?'<b class="kn">'+qi(k[0])+'</b><span class="kd">'+qi(k[1])+'</span>':'<span class="kd">'+qi(k)+'</span>')+'</li>').join('')+'</ul>':'')+(d.x?'<p class="nt">'+d.x+'</p>':'')+'</div>';
+ gHide();panel.querySelectorAll('h4').forEach(gloss);gloss(panel);// headings first, so "Camp features" carries the hint in every panel, Cooking included
 };
-const clear=()=>{cur=null;setH();aside.classList.remove('sel');aside.style.removeProperty('--k');aside.style.removeProperty('--frame');aside.style.removeProperty('--sk');panel.style.overflow='hidden';void panel.offsetHeight;panel.style.overflow='';map.classList.remove('dim');map.querySelectorAll('.on,.show').forEach(n=>n.classList.remove('on','show'));panel.innerHTML=idle};
+const clear=()=>{cur=null;setH();aside.classList.remove('sel');aside.style.removeProperty('--k');aside.style.removeProperty('--frame');aside.style.removeProperty('--sk');panel.style.overflow='hidden';void panel.offsetHeight;panel.style.overflow='';map.classList.remove('dim');map.querySelectorAll('.on,.show').forEach(n=>n.classList.remove('on','show'));gHide();panel.innerHTML=idle};
 panel.innerHTML=idle;
 let pT=null,pRaf=0;const rm=matchMedia('(prefers-reduced-motion: reduce)');
 const pStep=()=>{const cur=panel.scrollTop,d=pT-cur;if(Math.abs(d)<.5){panel.scrollTop=pT;pT=null;pRaf=0;return}panel.scrollTop=cur+d*.22;pRaf=requestAnimationFrame(pStep)};
@@ -157,14 +171,14 @@ aside.addEventListener('wheel',e=>{
 },{passive:false});
 
 map.addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(b&&b.matches('button'))sel(b.dataset.id)});
-document.addEventListener('click',e=>{if(cur&&!e.target.closest('button[data-id]')&&!e.target.closest('.aside')&&true)clear()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&cur)clear()});
+document.addEventListener('click',e=>{if(cur&&!e.target.closest('button[data-id]')&&!e.target.closest('.aside')&&!e.target.closest('.gl'))clear()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){gHide();if(cur)clear()}});
 const fromH=go=>{const h=decodeURIComponent(location.hash.slice(1));if(N[h]){if(cur!==h)sel(h);if(go){const c=map.querySelector('button.node[data-id="'+h+'"]');if(c)c.scrollIntoView({block:'center',behavior:'instant'})}}else if(cur)clear()};
 addEventListener('hashchange',()=>fromH(0));
 fromH(1);
 let dRaf=0;const ro=new ResizeObserver(()=>{if(!dRaf)dRaf=requestAnimationFrame(()=>{dRaf=0;draw()})});ro.observe(map);
 // Pause card hover while the page scrolls, so cards sliding under the pointer don't repaint every frame
-let sT=0;addEventListener('scroll',()=>{if(!sT)document.documentElement.classList.add('scr');clearTimeout(sT);sT=setTimeout(()=>{sT=0;document.documentElement.classList.remove('scr')},150)},{passive:true});
+let sT=0;addEventListener('scroll',()=>{gHide();if(!sT)document.documentElement.classList.add('scr');clearTimeout(sT);sT=setTimeout(()=>{sT=0;document.documentElement.classList.remove('scr')},150)},{passive:true});
 
 if(document.fonts)document.fonts.ready.then(draw);
 (async()=>{

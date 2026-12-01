@@ -148,3 +148,11 @@ const E=[['mining','bs'],['mining','eng'],['herb','alch'],['herb','fa'],['skin',
 ['bs','ench',1,'R',54,0],['tail','ench',1,'R',24,-14],['lw','ench',1,'R',40,14],['alch','eng',1,'R',24,0],['alch','bs',1,'R',24,12]];
 const LANE={mining:26,cloth:38,meat:38,skin:38};
 const COL={mining:"#d4783c",herb:"#6cc94a",skin:"#d9bf94",fish:"#4aa8e8",cloth:"#e6dcc3",meat:"#ef8f78",de:"#c8b8ff",bs:"#9fb3c8",eng:"#e8e04a",alch:"#2fd1b0",fa:"#e5484d",lw:"#b9824f",cook:"#f5b041",tail:"#e88ac8",ench:"#9b6bff"};
+// Glossary hints: [pattern, hint]. Only the first match per text block gets a dotted underline. Patterns are case-sensitive on purpose ("Fishing Rod" must not match).
+const G=[
+[/\btransmut\w*/i,"Turning one material into another through alchemy."],
+[/\b[Dd]isenchant\w*/,"Enchanters break green or better gear into enchanting materials."],
+[/\b(?:enchanting )?rods\b/,"An enchanter's tool, made by blacksmiths."],
+[/\b(?:armor )?kits\b/,"Permanent armor boost for chest, leg, hand or foot gear."],
+[/\b[Cc]amp features?\b/,"Object you place near a campfire. It gives nearby players a buff or service."],
+[/\bscarce skins\b/,"Pristine Leather, Hide and Scale: rare finds from skinning."]];
