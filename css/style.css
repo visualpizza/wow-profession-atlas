@@ -84,5 +84,7 @@ footer ul{padding-left:18px;margin:10px 0 4px}
 .fan{margin:6px 0 0}
 footer{font-size:13px;color:#6c6c76}
 footer a{color:#8c8c96}
+footer a.made{color:inherit;text-decoration:underline;text-underline-offset:2px}
+footer a.made:hover{color:#8c8c96}
 @media(max-width:1299px){.aside.tt{position:sticky;bottom:0;border-radius:7px 7px 0 0}#panel{max-height:40vh;overflow:auto;padding-right:8px}}
 @media(max-width:640px){.grid{grid-template-columns:minmax(0,1fr)}.grid>*{grid-column:1!important;grid-row:auto!important}.lines{display:none}.fr{display:block}.out{padding:0 4px 8px 16px;border-left:2px solid #3c3c46;margin-left:14px}.sec{padding:16px}}
