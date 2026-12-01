@@ -165,6 +165,7 @@ if(document.fonts)document.fonts.ready.then(draw);
  if(PIX.frame)document.documentElement.style.setProperty('--fn',PIX.frame);
  document.querySelectorAll('.node[data-id]').forEach(n=>{const f=PIX[n.dataset.id];if(f)n.style.setProperty('--frame',f)});
  const cb=document.getElementById('campbox');if(PIX.cook)cb.style.setProperty('--frame',PIX.cook);
+ const cs=cb.querySelector('svg');if(cs){const s=cs.cloneNode(true);s.setAttribute('xmlns','http://www.w3.org/2000/svg');s.setAttribute('width','22');s.setAttribute('height','22');const p=await raster(s.outerHTML,22);if(p){const im=new Image();im.src=p;im.alt='';im.className='cf';cs.replaceWith(im)}}
  if(cur&&PIX[cur])aside.style.setProperty('--frame',PIX[cur]);
  const oi=Object.keys(LS).filter(id=>LS[id].o);
  const or=await Promise.all(oi.map(id=>raster('<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 16 16">'+LS[id].o(COL[id])+'</svg>',10)));

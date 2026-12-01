@@ -36,7 +36,8 @@ a{color:var(--gold)}
 .edge.opt{display:none}
 .edge.opt.show{display:inline}
 .camp{z-index:2;display:flex;gap:16px;align-items:center;padding:6px 10px;cursor:pointer;color:var(--ink);font:inherit;text-align:left;width:100%}
-.camp svg{flex:none;width:44px;height:44px}
+.camp svg,.camp .cf{flex:none;width:44px;height:44px}
+.camp .cf{image-rendering:pixelated}
 .camp b{font-family:Marcellus,serif;font-weight:400;color:var(--gold);font-size:19px}
 .aside{--fw:24px;z-index:3;padding:8px 10px}
 .aside h2{font-size:25px;color:var(--gold);line-height:1.1;text-shadow:0 1px 0 #000}
