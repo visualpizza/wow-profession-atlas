@@ -1,21 +1,102 @@
 // Profession data for the WoW Forever Profession Atlas.
 // Loaded before app.js; these top-level consts are shared with it.
-const I={
-mining:'<path d="M5 20 L15 10"/><path d="M8 6 C12 3 18 4 21 10 C17 8 13 8 10 9 Z"/>',
-herb:'<path d="M5 19 C5 9 12 4 20 4 C20 12 15 19 5 19 Z"/><path d="M5 19 L14 10"/>',
-skin:'<path d="M4 20 L8 16"/><path d="M8 16 L19 5 C20 10 15 15 10 18 Z"/>',
-fish:'<path d="M3 12 C7 6 15 6 18 12 C15 18 7 18 3 12 Z"/><path d="M18 12 L22 8 V16 Z"/><circle cx="8" cy="11" r="1"/>',
-bs:'<path d="M3 8 H17 C17 11 14 12 12 12 V15 H15 V18 H7 V15 H10 V12 C6 12 4 10 3 8 Z"/><path d="M17 8 H21 L19 10"/>',
-eng:'<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="7"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/>',
-alch:'<path d="M9 3 H15 M10 3 V9 L5 19 C4.5 20 5 21 6 21 H18 C19 21 19.5 20 19 19 L14 9 V3"/><path d="M7 15 H17"/>',
-fa:'<path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/>',
-lw:'<path d="M6 3 C9 5 15 5 18 3 L19 8 C21 10 21 14 19 16 L18 21 C15 19 9 19 6 21 L5 16 C3 14 3 10 5 8 Z"/>',
-cook:'<path d="M4 10 H20 V14 C20 18 17 20 12 20 C7 20 4 18 4 14 Z"/><path d="M2 10 H22 M9 6 C9 5 10 4 10 3 M14 6 C14 5 15 4 15 3"/>',
-tail:'<path d="M5 19 L18 6 M16 4 L20 8"/><path d="M5 19 C3 15 9 13 7 9 C5 6 9 4 11 6"/>',
-ench:'<path d="M12 2 L14.5 9.5 L22 12 L14.5 14.5 L12 22 L9.5 14.5 L2 12 L9.5 9.5 Z"/>',
-meat:'<path d="M14 4 C18 4 20 7 20 10 C20 14 16 16 13 15 L9 19 C10 21 7 22 6 20 C4 21 3 18 5 18 C3 17 4 14 6 15 L9 11 C8 8 10 4 14 4 Z"/>',
-cloth:'<path d="M9 5 H16 V21 H9 Z"/><path d="M9 5 L12 3 H19 L16 5"/><path d="M16 5 L19 3 V19 L16 21"/><path d="M9 8 C6.5 10 5 13.5 4.5 18 L6.2 16.8 L7.6 18.4 L9 17"/><path d="M12.5 8 V18"/>',
-de:'<path d="M4 20 L7 17 M6 14 L10 18 M8 16 L13 11 M15 9 L20 4 V8 L17 11"/>'};
+// Painted 30x30 icons, rasterised to pixel art in app.js
+const I=(()=>{
+const O='#120804';
+const lg=(id,stops,x2=0,y2=1)=>'<linearGradient id="'+id+'" x1="0" y1="0" x2="'+x2+'" y2="'+y2+'">'+stops.map((c,i)=>'<stop offset="'+(i/(stops.length-1))+'" stop-color="'+c+'"/>').join('')+'</linearGradient>';
+const P=(d,f,w=1.5,x='')=>'<path d="'+d+'" fill="'+f+'" stroke="'+O+'" stroke-width="'+w+'" stroke-linejoin="round"'+x+'/>';
+const L=(d,c,w,o=1.8)=>'<path d="'+d+'" fill="none" stroke="'+O+'" stroke-width="'+(w+o)+'" stroke-linecap="round"/><path d="'+d+'" fill="none" stroke="'+c+'" stroke-width="'+w+'" stroke-linecap="round"/>';
+return {
+mining:'<defs>'+lg('mi-w',['#f0c080','#9a6030'],1,1)+lg('mi-s',['#eef4fa','#8a96a4','#363e48'])+'</defs>'
+ +P('M17 22L21 18L27 19L29 24L25 28L19 28Z','#6a5e56')+'<path d="M21 21h2v2h-2zM25 22h2v2h-2zM21.5 25h2v2h-2z" fill="#ff9a3c"/>'
+ +L('M4 27L20 11','url(#mi-w)',3.6,2.4)
+ +P('M10 4C17 2 26 9 28 18C26.5 17.5 24.5 16.5 23 15C21 11 17 8 12 7C11 6 10 5 10 4Z','url(#mi-s)')
+ +'<rect x="17" y="9.5" width="4.5" height="4.5" rx="1" transform="rotate(45 19.25 11.75)" fill="#5a4636" stroke="'+O+'" stroke-width="1.2"/>',
+herb:'<defs>'+lg('he-l',['#c8f880','#4ca02c','#1a4410'],1,1)+'</defs>'
+ +L('M8 28C10 22 13 17 18 11','#5a8a2a',1.8)
+ +P('M10 22C3 21 2 14 3 10C8 11 12 16 10 22Z','url(#he-l)',1.4)+'<path d="M10 21.5C7.5 18 5.5 15 3.8 11.5" stroke="#1a4410" stroke-width="1" fill="none"/>'
+ +P('M13 19C17 13 24 13 28 15C25 20 18 23 13 19Z','url(#he-l)',1.4)+'<path d="M13.5 18.8C18 17 23 16 27 15.2" stroke="#1a4410" stroke-width="1" fill="none"/>'
+ +'<g stroke="'+O+'" stroke-width="2.4"><circle cx="19" cy="4.5" r="2.7"/><circle cx="22.4" cy="7" r="2.7"/><circle cx="21.1" cy="10.9" r="2.7"/><circle cx="16.9" cy="10.9" r="2.7"/><circle cx="15.6" cy="7" r="2.7"/></g>'
+ +'<g fill="#f6eefe"><circle cx="19" cy="4.5" r="2.7"/><circle cx="22.4" cy="7" r="2.7"/><circle cx="21.1" cy="10.9" r="2.7"/><circle cx="16.9" cy="10.9" r="2.7"/><circle cx="15.6" cy="7" r="2.7"/></g>'
+ +'<circle cx="19" cy="8" r="2.2" fill="#ffd23a" stroke="#8a5000" stroke-width=".8"/>',
+skin:'<defs>'+lg('sk-p',['#f0d098','#b08048','#6a4420'],1,1)+lg('sk-b',['#f4f8fc','#9aa6b4','#3a424c'])+'</defs>'
+ +P('M6 5C9 7 12 4 15 6C18 4 21 7 24 5C24 9 27 11 25 14C27 17 24 20 25 24C21 23 19 26 15 24C11 26 9 23 5 24C6 20 3 17 5 14C3 11 6 9 6 5Z','url(#sk-p)',1.4)
+ +L('M4 27L10.5 20.5','#6a3a1c',3,2)
+ +P('M11 19L24 6C26.5 4 29 4.5 28 7.5C24 14 18 20 13 22Z','url(#sk-b)')
+ +'<rect x="8.5" y="18.8" width="6" height="2.2" rx=".8" transform="rotate(45 11.5 19.9)" fill="#d0a840" stroke="'+O+'" stroke-width="1"/>',
+fish:'<defs>'+lg('fi-b',['#1e5a90','#4ab8e0','#d8f4f4'])+'</defs>'
+ +P('M10 10C12 5.5 16 5.5 18.5 9','#2a6aa0',1.2)
+ +P('M2.5 16C7 9 15 7.5 21 11.5L27.5 7C26.5 11 26.5 15 28.5 20.5L21 17C15 22.5 7 22.5 2.5 16Z','url(#fi-b)')
+ +'<path d="M11 12C12.3 14.5 12.3 17 11 19.5" stroke="#16466e" stroke-width="1.1" fill="none"/>'
+ +'<circle cx="7.5" cy="14.3" r="1.8" fill="#fff" stroke="'+O+'" stroke-width=".8"/><circle cx="7.8" cy="14.4" r=".8" fill="#000"/>',
+bs:'<defs>'+lg('bs-a',['#b8c4d0','#56606c','#20262c'])+lg('bs-h',['#dce4ec','#6a7480'])+'</defs>'
+ +P('M3 13H21C24 13 27 12 28.5 10.5C28 14 24.5 16 21 16H19V20C19 21 20 22 22 23V27H8V23C10 22 11 21 11 20V16H8C5 16 3 15 3 13Z','url(#bs-a)')
+ +'<path d="M4.5 13.6H21" stroke="#eef4fa" stroke-width="1"/>'
+ +L('M10 5.5L20 11.5','#a0683a',1.8)
+ +'<rect x="3.5" y="1.5" width="9" height="5.5" rx="1" transform="rotate(31 8 4.25)" fill="url(#bs-h)" stroke="'+O+'" stroke-width="1.4"/>'
+ +'<path d="M23 6h2v2h-2zM26 3.5h1.6v1.6H26zM21 2.5h1.6v1.6H21z" fill="#ffb040"/>',
+eng:'<defs>'+lg('en-b',['#fff0a0','#d8b030','#6a4a10'],1,1)+lg('en-s',['#e8eef4','#8a96a4','#3a424c'],1,1)+'</defs>'
+ +'<circle cx="22" cy="8.5" r="5.3" fill="none" stroke="'+O+'" stroke-width="3.4" stroke-dasharray="2.1 2.06"/><circle cx="22" cy="8.5" r="5.3" fill="none" stroke="#8a96a4" stroke-width="2.4" stroke-dasharray="2.1 2.06"/>'
+ +'<circle cx="22" cy="8.5" r="4.2" fill="url(#en-s)" stroke="'+O+'" stroke-width="1.2"/><circle cx="22" cy="8.5" r="1.4" fill="#1a1410"/>'
+ +'<circle cx="12" cy="18" r="8.6" fill="none" stroke="'+O+'" stroke-width="4.4" stroke-dasharray="2.7 2.7"/><circle cx="12" cy="18" r="8.6" fill="none" stroke="#d8b030" stroke-width="3.2" stroke-dasharray="2.7 2.7"/>'
+ +'<circle cx="12" cy="18" r="7.2" fill="url(#en-b)" stroke="'+O+'" stroke-width="1.4"/><circle cx="12" cy="18" r="3.6" fill="none" stroke="#8a6418" stroke-width="1"/><circle cx="12" cy="18" r="2.2" fill="#2a1c0c" stroke="'+O+'" stroke-width=".8"/>',
+alch:'<defs>'+lg('al-l',['#b0ffd0','#30c890','#0e5a3a'])+'</defs>'
+ +P('M12 4H18V11.5A8.5 8.5 0 1 1 12 11.5Z','#2a4650')
+ +'<path d="M7.65 17.5A7.5 7.5 0 1 0 22.35 17.5Z" fill="url(#al-l)"/>'
+ +'<circle cx="12" cy="21" r="1.2" fill="#e0fff0"/><circle cx="17" cy="23" r=".9" fill="#e0fff0"/><circle cx="15" cy="19" r=".8" fill="#e0fff0"/>'
+ +'<path d="M8.8 15C9.8 13 11 12.2 12.8 11.8" stroke="#dff6ff" stroke-width="1.3" fill="none" stroke-linecap="round"/>'
+ +P('M11.5 1.2H18.5V5H11.5Z','#a8703a',1.2),
+fa:'<defs>'+lg('fa-r',['#fffaf0','#e0d4b8','#9a8a6a'])+'</defs>'
+ +P('M6 21.5L1.5 27L6 28.8L10.5 24.5Z','#e8dcc0',1.2)
+ +P('M8 9H20A4 8 0 0 1 20 25H8A4 8 0 0 1 8 9Z','url(#fa-r)')
+ +P('M20 9A4 8 0 0 1 20 25A4 8 0 0 1 20 9Z','#f6eedc',1.2)
+ +'<path d="M20 13.5C22 13.5 22.2 20.5 20 20.5C18.6 20.5 18.6 15.5 20 15.5C21 15.5 21 18.5 20 18.5" stroke="#9a8a6a" stroke-width=".9" fill="none"/>'
+ +'<path d="M10 12.5h3v3h3v3h-3v3h-3v-3H7v-3h3z" fill="#d42020" stroke="#5a0808" stroke-width=".8"/>',
+lw:'<defs>'+lg('lw-p',['#d89858','#8a4e22','#4a2810'],1,1)+'</defs>'
+ +P('M6 4C10 6 20 6 24 4L25 9C27 12 27 18 25 21L24 26C20 24 10 24 6 26L5 21C3 18 3 12 5 9Z','url(#lw-p)')
+ +'<path d="M8 7C12 8.5 18 8.5 22 7L22.5 10C24 13 24 17 22.5 20L22 23C18 21.5 12 21.5 8 23L7.5 20C6 17 6 13 7.5 10Z" stroke="#f4dcae" stroke-width="1" stroke-dasharray="1.7 1.3" fill="none"/>'
+ +P('M2.5 13H27.5V17H2.5Z','#4a2810',1.2)
+ +'<rect x="11.5" y="11" width="7" height="8" rx="1" fill="none" stroke="'+O+'" stroke-width="3"/><rect x="11.5" y="11" width="7" height="8" rx="1" fill="none" stroke="#f0c850" stroke-width="1.6"/><path d="M11.5 15H18.5" stroke="#f0c850" stroke-width="1.4"/>',
+cook:'<defs>'+lg('co-p',['#8a8a94','#44444c','#18181e'])+'</defs>'
+ +'<path d="M11 8C10 6 12 5 11 3M16 8C15 6 17 5 16 3" stroke="#d8d8e0" stroke-width="1.4" fill="none" stroke-linecap="round"/>'
+  +P('M4 12H26V17C26 23 21 27.5 15 27.5C9 27.5 4 23 4 17Z','url(#co-p)')
+ +P('M4.5 11.5A10.5 2.6 0 1 1 25.5 11.5A10.5 2.6 0 1 1 4.5 11.5Z','#d8782c',1.3)
+ +'<path d="M9 11h2v1.4H9zM14 10.4h2v1.4h-2zM19 11.2h2v1.4h-2z" fill="#f8c060"/>'
+ +L('M18 11L26 2.5','#c8925a',1.8)
+ +'<path d="M4.5 14.2H25.5" stroke="#a8a8b4" stroke-width="1"/>',
+tail:'<defs>'+lg('ta-t',['#ffc8ec','#d8489a','#6a1a4a'],1,0)+lg('ta-w',['#e0b078','#8a5a2a'])+'</defs>'
+ +P('M8.5 7.5H19.5V22.5H8.5Z','url(#ta-t)',1.3)
+ +'<path d="M9 10.5H19M9 13.5H19M9 16.5H19M9 19.5H19" stroke="#8a2a62" stroke-width=".8"/>'
+ +P('M6 4.5H22V8H6Z','url(#ta-w)',1.3)+P('M6 22H22V25.5H6Z','url(#ta-w)',1.3)
+ +'<path d="M19.5 15C24 16 22.5 10.5 27 12" stroke="#e060a8" stroke-width="1.1" fill="none"/>'
+ +L('M19 28.5L28.5 12','#eef4fa',1.8,1.6)+'<circle cx="27.6" cy="13.6" r=".5" fill="'+O+'"/>',
+ench:'<defs>'+lg('ec-c',['#f4e0ff','#9b6bff','#3a1a7a'],1,0)+'</defs>'
+ +'<ellipse cx="15" cy="27" rx="12.5" ry="2.6" fill="#4a4450" stroke="'+O+'" stroke-width="1.3"/>'
+ +P('M6 13L9 17.5L8 27H4.5L3 17.5Z','url(#ec-c)',1.3)+P('M24.5 11L27.5 16.5L26.5 27H22.5L21.5 16.5Z','url(#ec-c)',1.3)
+ +P('M15 2L21 10L18.5 27.5H11.5L9 10Z','url(#ec-c)')
+ +'<path d="M15 2.5V27M9.5 10.2L15 13L20.5 10.2" stroke="#f0e0ff" stroke-width=".9" fill="none"/>'
+ +'<path d="M25 1.5L26 4.2L28.7 5.2L26 6.2L25 8.9L24 6.2L21.3 5.2L24 4.2Z" fill="#fff4b0" stroke="#6a4a00" stroke-width=".6"/>',
+meat:'<defs>'+lg('me-m',['#ffa888','#c84028','#5a140c'],1,1)+'</defs>'
+ +L('M12.5 16.5L5.5 23.5','#f6eedc',3,2)
+ +'<g stroke="'+O+'" stroke-width="2"><circle cx="3.6" cy="22.6" r="2.2"/><circle cx="6.4" cy="25.4" r="2.2"/></g><g fill="#f6eedc"><circle cx="3.6" cy="22.6" r="2.2"/><circle cx="6.4" cy="25.4" r="2.2"/></g>'
+ +P('M18 3C24 3 28.5 8 27.5 13C26.5 19 20 21.5 16 19.5C14 18.5 12 16.5 11 14C10 9 13 3 18 3Z','url(#me-m)')
+ +'<path d="M14 7.5C16 5.3 19 4.6 22.5 5.2" stroke="#ffd0b0" stroke-width="1.3" fill="none" stroke-linecap="round"/>'
+ +'<ellipse cx="13.2" cy="16.2" rx="2.2" ry="1.6" transform="rotate(-45 13.2 16.2)" fill="#f8d8c8" stroke="#7a2a1a" stroke-width=".7"/>',
+cloth:'<defs>'+lg('cl-f',['#fff8e8','#e0d2b0','#a8946c'],1,0)+'</defs>'
+ +P('M10 7L13 4H24L21 7Z','#f6ecd6',1.3)
+ +P('M21 7L24 4V24L21 27Z','#9a8662',1.3)
+ +P('M10 7H21V27H10Z','url(#cl-f)',1.3)
+ +'<path d="M10.6 9H20.4" stroke="#b03030" stroke-width="1.6"/><path d="M10.6 14.5H20.4M10.6 20H20.4" stroke="#a8946c" stroke-width=".8"/>'
+ +P('M10 10C7 13 5 18 4.5 25.5L6.5 24L8 26L10 24.2Z','#e6d8b6',1.3),
+de:'<defs>'+lg('de-s',['#e0e6ec','#8a929a','#40464c'],1,1)+'</defs>'
+ +P('M8.5 17.5L20 6L23 5L24.5 7L23 8.2L25 10L13 22.5Z','url(#de-s)',1.3)
+ +'<path d="M11 19.5L21 9.2" stroke="#f0f4f8" stroke-width="1"/>'
+ +'<circle cx="15" cy="15.5" r="1.2" fill="#8a4a1c"/><circle cx="18.3" cy="12.2" r=".9" fill="#a05a24"/><circle cx="13" cy="18.5" r=".8" fill="#8a4a1c"/>'
+ +L('M5.5 16.5L13.5 24.5','#c8a050',2.4,1.8)
+ +L('M9 21L5 25','#7a4a24',2.2,1.6)
+ +'<circle cx="4.2" cy="25.8" r="1.8" fill="#a08040" stroke="'+O+'" stroke-width="1.1"/>'
+};
+})();
 const N={
 mining:{n:"Mining",k:"g",t:"Gathering · primary",m:"Ore and stone, smelted into bars from copper to thorium, plus the new Azerothium Bar and Heavy Thorium Bar",nd:"Pickaxe",fd:"Blacksmithing, engineering, alchemy, enchanting",
  camp:[[20,"Lodestone","+90 melee attack power; doesn\'t stack with Blessing of Might","Trainer"],[140,"Rock Garden","Slowly grows a common mining node, keeps the Lodestone buff","Relic Guardian, Excavation Site: Wetlands"],[300,"Molten Foundry","Needed to smelt Heavy Thorium","Ambassador Flamelash, Blackrock Depths"]],
