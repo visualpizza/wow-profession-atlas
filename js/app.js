@@ -94,15 +94,54 @@ const aside=document.querySelector('.aside');
 const gtip=document.createElement('div');gtip.id='gtip';gtip.setAttribute('role','tooltip');gtip.hidden=true;document.body.appendChild(gtip);
 let gOn=null;
 const gloss=root=>G.forEach(([re,h],i)=>{if(root.querySelector('.gl[data-g="'+i+'"]'))return;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;while((n=w.nextNode())){if(n.parentNode.closest('.gl'))continue;const m=re.exec(n.data);if(!m)continue;const t=n.splitText(m.index);t.splitText(m[0].length);const s=document.createElement('span');s.className='gl';s.dataset.g=i;if(!root.closest('button'))s.tabIndex=0;t.replaceWith(s);s.appendChild(t);break}});
-const gShow=s=>{if(gOn&&gOn!==s)gOn.removeAttribute('aria-describedby');gOn=s;gtip.textContent=G[s.dataset.g][1];gtip.hidden=false;s.setAttribute('aria-describedby','gtip');const r=s.getBoundingClientRect(),t=gtip.getBoundingClientRect(),vw=document.documentElement.clientWidth;let y=r.top-t.height-8;if(y<8)y=r.bottom+8;gtip.style.left=Math.max(8,Math.min(vw-t.width-8,r.left+r.width/2-t.width/2))+'px';gtip.style.top=y+'px'};
+const gShow=s=>tShow(s,G[s.dataset.g][1]);
+const tShow=(s,html)=>{if(gOn&&gOn!==s)gOn.removeAttribute('aria-describedby');gOn=s;gtip.innerHTML=html;gtip.hidden=false;s.setAttribute('aria-describedby','gtip');const r=s.getBoundingClientRect(),t=gtip.getBoundingClientRect(),vw=document.documentElement.clientWidth;let y=r.top-t.height-8;if(y<8)y=r.bottom+8;gtip.style.left=Math.max(8,Math.min(vw-t.width-8,r.left+r.width/2-t.width/2))+'px';gtip.style.top=y+'px'};
 const gHide=()=>{if(!gOn)return;gOn.removeAttribute('aria-describedby');gOn=null;gtip.hidden=true};
 map.querySelectorAll('.out').forEach(gloss);gloss(document.querySelector('#campbox>span'));
 document.addEventListener('mouseover',e=>{const s=e.target.closest&&e.target.closest('.gl');if(s&&s!==gOn)gShow(s)});
 document.addEventListener('mouseout',e=>{const s=e.target.closest&&e.target.closest('.gl');if(s&&s===gOn&&!s.contains(e.relatedTarget)&&document.activeElement!==s)gHide()});
 document.addEventListener('focusin',e=>{if(e.target.classList&&e.target.classList.contains('gl'))gShow(e.target)});
 document.addEventListener('focusout',e=>{if(e.target===gOn)gHide()});
-document.addEventListener('click',e=>{const s=e.target.closest('.gl');if(s&&!s.closest('button'))gShow(s);else gHide()});
+document.addEventListener('click',e=>{const s=e.target.closest('.gl');if(s&&!s.closest('button'))gShow(s);else if(!e.target.closest('.lpop'))gHide()});
 panel.addEventListener('scroll',gHide,{passive:true});
+// Line items (IT/EI in data.js): hovering a line shows the items that travel along it, next to the middle of the line, moved to where
+// it covers the fewest cards. Clicking the line pins the row; hovering an icon then shows a short item tooltip in #gtip.
+const lp=document.createElement('div');lp.className='lpop';lp.hidden=true;map.appendChild(lp);
+let lpK=null,lpPin=false,lpT=0;
+const QC=['qp','qc','qu','qr','qe'];
+const lpEdge=k=>ln.querySelector('.edge[data-k="'+k+'"]');
+const lpLive=g=>g&&g.getClientRects().length&&!(map.classList.contains('dim')&&!g.classList.contains('on'));
+const lpPlace=k=>{
+ const g=lpEdge(k);if(!lpLive(g))return lpHide();
+ const ms=document.getElementById('meas');ms.setAttribute('d',g.querySelector('.hit').getAttribute('d'));
+ const L=ms.getTotalLength(),p=ms.getPointAtLength(L/2),p1=ms.getPointAtLength(Math.max(0,L/2-4)),p2=ms.getPointAtLength(Math.min(L,L/2+4));
+ const hor=Math.abs(p2.x-p1.x)>=Math.abs(p2.y-p1.y);lp.classList.toggle('col',!hor);
+ const w=lp.offsetWidth,h=lp.offsetHeight,m=map.getBoundingClientRect();
+ const bx=[...map.querySelectorAll('.node,.out,#campbox,.sec h3')].map(n=>{const r=n.getBoundingClientRect();return[r.left-m.left,r.top-m.top,r.right-m.left,r.bottom-m.top]});
+ const cost=(x,y)=>{let s=0;for(const b of bx){const ix=Math.min(x+w,b[2])-Math.max(x,b[0]),iy=Math.min(y+h,b[3])-Math.max(y,b[1]);if(ix>0&&iy>0)s+=ix*iy}if(x<0)s-=x*h*4;if(x+w>m.width)s+=(x+w-m.width)*h*4;if(y<0)s-=y*w*4;return s};
+ // Try both sides of the line, sliding along it and stepping away from it; small moves cost a little, covering cards costs a lot
+ let best=null;
+ for(const gap of[10,24,38,52,66])for(let sh=0;sh<=240;sh+=8)for(const sg of sh?[1,-1]:[1])for(const side of[1,-1]){
+  const x=hor?p.x-w/2+sg*sh:(side<0?p.x-gap-w:p.x+gap),y=hor?(side<0?p.y-gap-h:p.y+gap):p.y-h/2+sg*sh,s=cost(x,y)+sh*2+(gap-10)*3;
+  if(!best||s<best.s)best={s,x,y}}
+ lp.style.left=Math.round(best.x)+'px';lp.style.top=Math.round(best.y)+'px'};
+const lpShow=(k,pin)=>{
+ const its=EI[k],g=lpEdge(k);if(!its||!lpLive(g))return;
+ clearTimeout(lpT);
+ if(lpK&&lpK!==k){const o=lpEdge(lpK);if(o)o.classList.remove('hov')}
+ if(lpK!==k){lpK=k;gHide();lp.innerHTML=its.map(i=>'<img src="img/items/'+IT[i][2]+'.jpg" alt="'+IT[i][0]+'" data-i="'+i+'" width="36" height="36" class="iq'+IT[i][1]+'">').join('')}
+ lpPin=!!pin;lp.classList.toggle('pin',lpPin);lp.hidden=false;g.classList.add('hov');lpPlace(k)};
+const lpHide=()=>{clearTimeout(lpT);if(lpK){const g=lpEdge(lpK);if(g)g.classList.remove('hov');if(gOn&&lp.contains(gOn))gHide()}lpK=null;lpPin=false;lp.hidden=true};
+const lpLater=()=>{clearTimeout(lpT);lpT=setTimeout(()=>{if(!lpPin)lpHide()},150)};
+ln.addEventListener('mouseover',e=>{const h=e.target.closest('.hit');if(h&&!lpPin)lpShow(h.parentNode.dataset.k)});
+ln.addEventListener('mouseout',e=>{if(e.target.closest('.hit')&&!lpPin&&!lp.contains(e.relatedTarget))lpLater()});
+lp.addEventListener('mouseenter',()=>clearTimeout(lpT));
+lp.addEventListener('mouseleave',e=>{if(!lpPin&&!(e.relatedTarget&&e.relatedTarget.closest&&e.relatedTarget.closest('.hit')))lpLater()});
+ln.addEventListener('click',e=>{const h=e.target.closest('.hit');if(!h)return;const k=h.parentNode.dataset.k;if(lpPin&&lpK===k)lpHide();else lpShow(k,1)});
+const itTip=im=>{const t=IT[im.dataset.i];tShow(im,'<b class="'+QC[t[1]]+'">'+t[0]+'</b><span>'+t[3]+'</span>')};
+lp.addEventListener('mouseover',e=>{const im=e.target.closest('img');if(im&&im!==gOn)itTip(im)});
+lp.addEventListener('mouseout',e=>{const im=e.target.closest('img');if(im&&im===gOn&&!im.contains(e.relatedTarget))gHide()});
+lp.addEventListener('click',e=>{const im=e.target.closest('img');if(im)itTip(im)});
 const el=id=>map.querySelector('.node[data-id="'+id+'"]');
 const cols=[...new Set(E.map(e=>e[2]))];
 const fit=()=>{
@@ -120,6 +159,9 @@ const draw=()=>{
  const R=id=>{const r=el(id).getBoundingClientRect();return{l:r.left-m.left,r:r.right-m.left,y:r.top-m.top+r.height/2}};
  const ec=[...new Set(E.map(e=>COL[e[0]]))];
  const defs='<defs>'+ec.map((c,i)=>'<marker id="m'+i+'" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="15" markerHeight="15" orient="auto-start-reverse"><path shape-rendering="crispEdges" d="M1 1L9 5L1 9z" fill="'+c+'" stroke="#000" stroke-width=".8"/></marker>').join('')+Object.keys(LS).filter(id=>LS[id].o).map(id=>'<symbol id="to-'+id+'" viewBox="0 0 16 16" overflow="visible">'+LS[id].o(COL[id])+'</symbol>').join('')+Object.keys(ORN).map(id=>'<image id="oi-'+id+'" href="'+ORN[id]+'" x="-10" y="-10" width="20" height="20" style="image-rendering:pixelated"/>').join('')+'</defs>';
+ // Line geometry for hits(): source x, trunk x, start y, entry y, end x
+ GEO={};E.forEach(([a,b,x,side,o,dy],i)=>{const A=R(a),B=R(b);if(side==='R'){GEO[a+'>'+b]={a,i,x0:A.r,gx:A.r+o,y0:A.y,ey:B.y+dy,ex:B.r+4};return}
+  const ey=dy!==undefined?B.y+dy:x?B.y+(A.y>B.y?14:-14):B.y;GEO[a+'>'+b]={a,i,x0:A.r,gx:A.r+(LANE[a]||14),y0:A.y,ey:Math.abs(ey-A.y)<1?A.y:ey,ex:B.l-4}});
  ln.innerHTML=defs+[...E.filter(e=>e[2]),...E.filter(e=>!e[2])].map(([a,b,x,side,o,dy])=>{
   const A=R(a),B=R(b);let d;const c=COL[a];
   const q=8;
@@ -127,22 +169,40 @@ const draw=()=>{
   else{const gx=A.r+(LANE[a]||14),ey=dy!==undefined?B.y+dy:x?B.y+(A.y>B.y?14:-14):B.y;
    if(Math.abs(ey-A.y)<1)d='M'+A.r+' '+A.y+' H'+(B.l-4);
    else{const s=ey>A.y?1:-1;d='M'+A.r+' '+A.y+' H'+(gx-q)+' Q'+gx+' '+A.y+' '+gx+' '+(A.y+s*q)+' V'+(ey-s*q)+' Q'+gx+' '+ey+' '+(gx+q)+' '+ey+' H'+(B.l-4)}}
-  let gl='';
+  GEO[a+'>'+b].d=d;let gl='';
   const S=LS[a],bc=S.c(c),da=x?(S.ddash||'14 8'):(S.dash||''),dA=da?' stroke-dasharray="'+da+'"':'';
   const sw=Math.max(2,Math.round(S.w));gl+='<path d="'+d+'" stroke="#000" stroke-width="'+(sw+2)+'" stroke-linecap="square" shape-rendering="crispEdges"'+dA+'/><path d="'+d+'" stroke="'+bc+'" stroke-width="'+sw+'" stroke-linecap="square" shape-rendering="crispEdges"'+dA+'/>';
   if(S.th&&!x)gl='<path d="'+d+'" stroke="'+S.th(c)+'" stroke-width="1.2"/>'+gl;
   if(S.in){const id2=S.idash||'';if(!x||!id2)gl+='<path d="'+d+'" stroke="'+S.in(c)+'" stroke-width="'+S.iw+'"'+(x&&!id2?' stroke-dasharray="10 7"':id2?' stroke-dasharray="'+id2+'"':'')+'/>'}
   if(S.o){try{meas.setAttribute('d',d);const L=meas.getTotalLength(),P=22,T=20;for(let t=7;t<L-12;t+=P){const g=k=>meas.getPointAtLength(Math.max(0,Math.min(L,k)));const p=g(t),a1=Math.atan2(g(t+.5).y-g(t-.5).y,g(t+.5).x-g(t-.5).x),aa=Math.atan2(g(t-5).y-g(t-6).y,g(t-5).x-g(t-6).x),ab=Math.atan2(g(t+6).y-g(t+5).y,g(t+6).x-g(t+5).x);let df=Math.abs(aa-ab);if(df>Math.PI)df=2*Math.PI-df;if(df>.2)continue;gl+=(ORN[a]?'<use href="#oi-'+a+'"':'<use href="#to-'+a+'" x="'+(-T/2)+'" y="'+(-T/2)+'" width="'+T+'" height="'+T+'"')+' transform="translate('+p.x.toFixed(1)+' '+p.y.toFixed(1)+')'+(S.up?'':' rotate('+(a1*57.2958).toFixed(1)+')')+'"/>'}}catch(e){}}
-  return '<g class="edge'+(x?' opt':'')+'" data-a="'+a+'" data-b="'+b+'">'+gl+'<path class="mk" d="'+d+'" stroke="'+c+'" marker-end="url(#m'+ec.indexOf(c)+')"/></g>'}).join('');
- if(cur)mark(cur);
+  return '<g class="edge'+(x?' opt':'')+'" data-a="'+a+'" data-b="'+b+'" data-k="'+a+'>'+b+'">'+gl+'<path class="mk" d="'+d+'" stroke="'+c+'" marker-end="url(#m'+ec.indexOf(c)+')"/><path class="hit" d="'+d+'"/></g>'}).join('');
+ if(cur)mark(cur);else hits();
+ if(lpK){const g=lpPin&&lpEdge(lpK);if(g){g.classList.add('hov');lpPlace(lpK)}else lpHide()}
 };
 let cur=null;
+// Hover area of each line: its own part, among the lines from the same source that are visible and not dimmed right now.
+// Lines from one source share a trunk. Walking out along the trunk, each stretch belongs to the line that branches off at its end,
+// so the whole trunk is covered and siblings don't steal each other's hover. The stub before the trunk goes to the straight line,
+// or else to the line that branches off nearest (the first one in E on a tie).
+let GEO={};
+const hits=()=>{const live=[...ln.querySelectorAll('.edge')].filter(g=>cur?g.classList.contains('on'):!g.classList.contains('opt')).map(g=>g.dataset.k);
+ ln.querySelectorAll('.edge').forEach(e=>{const k=e.dataset.k,g=GEO[k],h=e.querySelector('.hit');if(!g||!h)return;
+  const sib=live.map(j=>GEO[j]).filter(o=>o&&o!==g&&o.a===g.a&&Math.abs(o.gx-g.gx)<1);let d=g.d;
+  if(sib.length){const s=Math.sign(g.ey-g.y0),dir=o=>Math.sign(o.ey-o.y0);
+   if(!s)d='M'+g.x0+' '+g.y0+' H'+g.ex;
+   else{const far=Math.abs(g.ey-g.y0),near=sib.filter(o=>dir(o)===s).map(o=>Math.abs(o.ey-o.y0)).filter(v=>v<far-.5);
+    // A branch's vertical part starts 8px (half the hover band) past the neighbouring line's horizontal, so it never covers it
+    if(near.length)d='M'+g.gx+' '+(g.y0+s*(Math.max(...near)+8))+' V'+g.ey+' H'+g.ex;
+    else if(sib.every(o=>{const v=Math.abs(o.ey-o.y0);return v>far+.5||v>far-.5&&o.i>g.i}))d='M'+g.x0+' '+g.y0+' H'+g.gx+' V'+g.ey+' H'+g.ex;
+    else d='M'+g.gx+' '+(g.y0+(sib.some(o=>dir(o)===0)?s*8:0))+' V'+g.ey+' H'+g.ex}}
+  h.setAttribute('d',d)})};
 const idle='<h2>Forever Profession Atlas</h2><p class="hint">All WoW Forever professions and how they are connected to each other.</p><p class="hint">Click a profession to see more details about what it consumes and produces, including additional connections with other professions, as well as camp features and late-game examples of what makes the profession stand out.</p>';
 const mark=id=>{
  const on=new Set([id]);
  ln.querySelectorAll('.edge').forEach(p=>{const opt=p.classList.contains('opt');const h=p.dataset.a===id||p.dataset.b===id;p.classList.toggle('on',h);p.classList.toggle('show',opt&&h);if(h){on.add(p.dataset.a);on.add(p.dataset.b)}});
  map.querySelectorAll('.node,.out').forEach(n=>n.classList.toggle('on',on.has(n.dataset.id)));
  map.classList.add('dim');
+ hits();
 };
 // {q|Name} in standouts: item name in its WoW quality colour (e epic, r rare, u uncommon, c common/unconfirmed)
 const qi=s=>s.replace(/\{([ercu])\|([^}]+)\}/g,'<b class="q$1">$2</b>');
@@ -150,12 +210,12 @@ const qi=s=>s.replace(/\{([ercu])\|([^}]+)\}/g,'<b class="q$1">$2</b>');
 const setH=id=>{try{history.replaceState(null,'',id?'#'+id:location.pathname+location.search)}catch(e){}};
 const sel=id=>{
  if(cur===id)return clear();
- cur=id;setH(id);mark(id);aside.classList.add('sel');if(pRaf){cancelAnimationFrame(pRaf);pRaf=0}pT=null;panel.scrollTop=0;aside.style.setProperty('--k',COL[id]);aside.style.setProperty('--frame',frame(id));aside.style.setProperty('--sk',COL[id]);panel.style.overflow='hidden';void panel.offsetHeight;panel.style.overflow='';
+ cur=id;setH(id);lpHide();mark(id);aside.classList.add('sel');if(pRaf){cancelAnimationFrame(pRaf);pRaf=0}pT=null;panel.scrollTop=0;aside.style.setProperty('--k',COL[id]);aside.style.setProperty('--frame',frame(id));aside.style.setProperty('--sk',COL[id]);panel.style.overflow='hidden';void panel.offsetHeight;panel.style.overflow='';
  const d=N[id];
  panel.innerHTML='<div class="hd">'+ic(id,19)+'<div><h2>'+d.n+'</h2><span class="tp">'+d.t+'</span></div></div><div class="dt"><dl><dt>Produces</dt><dd>'+d.m+'</dd><dt>'+(d.k==='g'||d.k==='o'||id==='fish'?'Needs':'Consumes')+'</dt><dd>'+d.nd+'</dd><dt>Needed by</dt><dd>'+d.fd+'</dd></dl>'+(d.camp?'<h4>Camp features</h4><p class="sub">Buff values at level 60</p><ul class="cf">'+d.camp.map(c=>'<li><span class="md" title="Required skill '+c[0]+'">'+c[0]+'</span><div><b>'+c[1]+'</b><span>'+c[2]+'</span><small>'+(c[3]==='Trainer'||c[3]==='Known from the start'?c[3]:'<span class="bp">Blueprint:</span> '+c[3])+'</small></div></li>').join('')+'</ul>':'')+(d.key?'<h4>Late-game standouts</h4><ul class="ky">'+d.key.map(k=>'<li>'+(Array.isArray(k)?'<b class="kn">'+qi(k[0])+'</b><span class="kd">'+qi(k[1])+'</span>':'<span class="kd">'+qi(k)+'</span>')+'</li>').join('')+'</ul>':'')+(d.x?'<p class="nt">'+d.x+'</p>':'')+'</div>';
  gHide();panel.querySelectorAll('h4').forEach(gloss);gloss(panel);// headings first, so "Camp features" carries the hint in every panel, Cooking included
 };
-const clear=()=>{cur=null;setH();aside.classList.remove('sel');aside.style.removeProperty('--k');aside.style.removeProperty('--frame');aside.style.removeProperty('--sk');panel.style.overflow='hidden';void panel.offsetHeight;panel.style.overflow='';map.classList.remove('dim');map.querySelectorAll('.on,.show').forEach(n=>n.classList.remove('on','show'));gHide();panel.innerHTML=idle};
+const clear=()=>{cur=null;setH();lpHide();aside.classList.remove('sel');aside.style.removeProperty('--k');aside.style.removeProperty('--frame');aside.style.removeProperty('--sk');panel.style.overflow='hidden';void panel.offsetHeight;panel.style.overflow='';map.classList.remove('dim');map.querySelectorAll('.on,.show').forEach(n=>n.classList.remove('on','show'));hits();gHide();panel.innerHTML=idle};
 panel.innerHTML=idle;
 let pT=null,pRaf=0;const rm=matchMedia('(prefers-reduced-motion: reduce)');
 const pStep=()=>{const cur=panel.scrollTop,d=pT-cur;if(Math.abs(d)<.5){panel.scrollTop=pT;pT=null;pRaf=0;return}panel.scrollTop=cur+d*.22;pRaf=requestAnimationFrame(pStep)};
@@ -171,8 +231,8 @@ aside.addEventListener('wheel',e=>{
 },{passive:false});
 
 map.addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(b&&b.matches('button'))sel(b.dataset.id)});
-document.addEventListener('click',e=>{if(cur&&!e.target.closest('button[data-id]')&&!e.target.closest('.aside')&&!e.target.closest('.gl')&&!e.target.closest('a,summary'))clear()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){gHide();if(cur)clear()}});
+document.addEventListener('click',e=>{const ln2=e.target.closest('.hit,.lpop');if(lpPin&&!ln2)lpHide();if(cur&&!e.target.closest('button[data-id]')&&!e.target.closest('.aside')&&!e.target.closest('.gl')&&!e.target.closest('a,summary')&&!ln2)clear()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){gHide();lpHide();if(cur)clear()}});
 const fromH=go=>{const h=decodeURIComponent(location.hash.slice(1));if(N[h]){if(cur!==h)sel(h);if(go){const c=map.querySelector('button.node[data-id="'+h+'"]');if(c)c.scrollIntoView({block:'center',behavior:'instant'})}}else if(cur)clear()};
 addEventListener('hashchange',()=>fromH(0));
 fromH(1);

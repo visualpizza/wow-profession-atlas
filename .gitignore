@@ -7,6 +7,7 @@
 !/favicon.svg
 !/css/
 !/js/
+!/img/
 
 # OS clutter inside the kept folders
 .DS_Store
