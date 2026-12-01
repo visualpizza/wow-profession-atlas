@@ -113,13 +113,16 @@ const lpEdge=k=>ln.querySelector('.edge[data-k="'+k+'"]');
 const lpLive=g=>g&&g.getClientRects().length&&!(map.classList.contains('dim')&&!g.classList.contains('on'));
 // The row sits right beside the line and may cover cards (owner's call). It acts like an overlay: its anchor is the middle of
 // the stretch of the line's own part that is on screen, so on long lines it follows the viewport (re-placed on scroll).
+// Lines whose row always stands as a column beside their vertical stretch (owner's call: Herbalism → First aid, like Herbalism → Alchemy)
+const LPV=new Set(['herb>fa']);
 const lpPlace=k=>{
  const g=lpEdge(k);if(!lpLive(g))return lpHide();
  const hp=g.querySelector('.hit'),L=hp.getTotalLength(),m=map.getBoundingClientRect(),vh=innerHeight,pad=8;
  let a=-1,ba=0,bb=-1;
- for(let t=0;t<=L+3;t+=4){const q=hp.getPointAtLength(Math.min(t,L)),y=q.y+m.top;if(y>=pad&&y<=vh-pad){if(a<0)a=t;if(Math.min(t,L)-a>bb-ba){ba=a;bb=Math.min(t,L)}}else a=-1}
+ const vo=LPV.has(k),up=t=>{const u=hp.getPointAtLength(Math.max(0,t-2)),v=hp.getPointAtLength(Math.min(L,t+2));return Math.abs(v.x-u.x)<.5};
+ for(let t=0;t<=L+3;t+=4){const q=hp.getPointAtLength(Math.min(t,L)),y=q.y+m.top;if(y>=pad&&y<=vh-pad&&(!vo||up(Math.min(t,L)))){if(a<0)a=t;if(Math.min(t,L)-a>bb-ba){ba=a;bb=Math.min(t,L)}}else a=-1}
  const tm=bb<0?L/2:(ba+bb)/2,p=hp.getPointAtLength(tm),p1=hp.getPointAtLength(Math.max(0,tm-4)),p2=hp.getPointAtLength(Math.min(L,tm+4));
- const hor=Math.abs(p2.x-p1.x)>=Math.abs(p2.y-p1.y);lp.classList.toggle('col',!hor);
+ const hor=!vo&&Math.abs(p2.x-p1.x)>=Math.abs(p2.y-p1.y);lp.classList.toggle('col',!hor);
  const w=lp.offsetWidth,h=lp.offsetHeight,gap=6,cl=(v,lo,hi)=>Math.max(lo,Math.min(Math.max(lo,hi),v));
  // Above horizontal parts, right of vertical ones; the other side when there's no room in the map
  let x,y;if(hor){x=p.x-w/2;y=p.y-gap-h;if(y<0)y=p.y+gap}else{x=p.x+gap;y=p.y-h/2;if(x+w>m.width)x=p.x-gap-w}
