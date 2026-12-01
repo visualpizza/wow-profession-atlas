@@ -133,13 +133,15 @@ const mark=id=>{
 };
 // {q|Name} in standouts: item name in its WoW quality colour (e epic, r rare, u uncommon, c common/unconfirmed)
 const qi=s=>s.replace(/\{([ercu])\|([^}]+)\}/g,'<b class="q$1">$2</b>');
+// Shareable links: the selected profession lives in the URL hash (#alch). replaceState keeps Back history clean and doesn't scroll.
+const setH=id=>{try{history.replaceState(null,'',id?'#'+id:location.pathname+location.search)}catch(e){}};
 const sel=id=>{
  if(cur===id)return clear();
- cur=id;mark(id);aside.classList.add('sel');if(pRaf){cancelAnimationFrame(pRaf);pRaf=0}pT=null;panel.scrollTop=0;aside.style.setProperty('--k',COL[id]);aside.style.setProperty('--frame',frame(id));aside.style.setProperty('--sk',COL[id]);panel.style.overflow='hidden';void panel.offsetHeight;panel.style.overflow='';
+ cur=id;setH(id);mark(id);aside.classList.add('sel');if(pRaf){cancelAnimationFrame(pRaf);pRaf=0}pT=null;panel.scrollTop=0;aside.style.setProperty('--k',COL[id]);aside.style.setProperty('--frame',frame(id));aside.style.setProperty('--sk',COL[id]);panel.style.overflow='hidden';void panel.offsetHeight;panel.style.overflow='';
  const d=N[id];
  panel.innerHTML='<div class="hd">'+ic(id,19)+'<div><h2>'+d.n+'</h2><span class="tp">'+d.t+'</span></div></div><div class="dt"><dl><dt>Makes</dt><dd>'+d.m+'</dd><dt>Needs</dt><dd>'+d.nd+'</dd><dt>Supplies Profession</dt><dd>'+d.fd+'</dd></dl>'+(d.camp?'<h4>Camp features</h4><p class="sub">Buff values at level 60</p><ul class="cf">'+d.camp.map(c=>'<li><span class="md" title="Required skill '+c[0]+'">'+c[0]+'</span><div><b>'+c[1]+'</b><span>'+c[2]+'</span><small>'+(c[3]==='Trainer'||c[3]==='Known from the start'?c[3]:'<span class="bp">Blueprint:</span> '+c[3])+'</small></div></li>').join('')+'</ul>':'')+(d.key?'<h4>Late-game standouts</h4><ul class="ky">'+d.key.map(k=>'<li>'+(Array.isArray(k)?'<b class="kn">'+qi(k[0])+'</b><span class="kd">'+qi(k[1])+'</span>':'<span class="kd">'+qi(k)+'</span>')+'</li>').join('')+'</ul>':'')+(d.x?'<p class="nt">'+d.x+'</p>':'')+'</div>';
 };
-const clear=()=>{cur=null;aside.classList.remove('sel');aside.style.removeProperty('--k');aside.style.removeProperty('--frame');aside.style.removeProperty('--sk');panel.style.overflow='hidden';void panel.offsetHeight;panel.style.overflow='';map.classList.remove('dim');map.querySelectorAll('.on,.show').forEach(n=>n.classList.remove('on','show'));panel.innerHTML=idle};
+const clear=()=>{cur=null;setH();aside.classList.remove('sel');aside.style.removeProperty('--k');aside.style.removeProperty('--frame');aside.style.removeProperty('--sk');panel.style.overflow='hidden';void panel.offsetHeight;panel.style.overflow='';map.classList.remove('dim');map.querySelectorAll('.on,.show').forEach(n=>n.classList.remove('on','show'));panel.innerHTML=idle};
 panel.innerHTML=idle;
 let pT=null,pRaf=0;const rm=matchMedia('(prefers-reduced-motion: reduce)');
 const pStep=()=>{const cur=panel.scrollTop,d=pT-cur;if(Math.abs(d)<.5){panel.scrollTop=pT;pT=null;pRaf=0;return}panel.scrollTop=cur+d*.22;pRaf=requestAnimationFrame(pStep)};
@@ -157,6 +159,9 @@ aside.addEventListener('wheel',e=>{
 map.addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(b&&b.matches('button'))sel(b.dataset.id)});
 document.addEventListener('click',e=>{if(cur&&!e.target.closest('button[data-id]')&&!e.target.closest('.aside')&&true)clear()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&cur)clear()});
+const fromH=go=>{const h=decodeURIComponent(location.hash.slice(1));if(N[h]){if(cur!==h)sel(h);if(go){const c=map.querySelector('button.node[data-id="'+h+'"]');if(c)c.scrollIntoView({block:'center',behavior:'instant'})}}else if(cur)clear()};
+addEventListener('hashchange',()=>fromH(0));
+fromH(1);
 let dRaf=0;const ro=new ResizeObserver(()=>{if(!dRaf)dRaf=requestAnimationFrame(()=>{dRaf=0;draw()})});ro.observe(map);
 // Pause card hover while the page scrolls, so cards sliding under the pointer don't repaint every frame
 let sT=0;addEventListener('scroll',()=>{if(!sT)document.documentElement.classList.add('scr');clearTimeout(sT);sT=setTimeout(()=>{sT=0;document.documentElement.classList.remove('scr')},150)},{passive:true});
