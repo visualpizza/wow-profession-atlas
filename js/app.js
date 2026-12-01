@@ -123,8 +123,9 @@ const lpPlace=k=>{
  for(let t=0;t<=L+3;t+=4){const q=hp.getPointAtLength(Math.min(t,L)),y=q.y+m.top;if(y>=pad&&y<=vh-pad&&(!vo||up(Math.min(t,L)))){if(a<0)a=t;if(Math.min(t,L)-a>bb-ba){ba=a;bb=Math.min(t,L)}}else a=-1}
  const tm=bb<0?L/2:(ba+bb)/2,p=hp.getPointAtLength(tm),p1=hp.getPointAtLength(Math.max(0,tm-4)),p2=hp.getPointAtLength(Math.min(L,tm+4));
  const hor=!vo&&Math.abs(p2.x-p1.x)>=Math.abs(p2.y-p1.y);lp.classList.toggle('col',!hor);
- const w=lp.offsetWidth,h=lp.offsetHeight,gap=6,cl=(v,lo,hi)=>Math.max(lo,Math.min(Math.max(lo,hi),v));
- // Above horizontal parts, right of vertical ones; the other side when there's no room in the map
+ const w=lp.offsetWidth,h=lp.offsetHeight,gap=0,cl=(v,lo,hi)=>Math.max(lo,Math.min(Math.max(lo,hi),v));
+ // Above horizontal parts, right of vertical ones; the other side when there's no room in the map. No gap: the box's outer 6px
+ // are transparent, so the visible frame sits about 4px from the line's edge
  let x,y;if(hor){x=p.x-w/2;y=p.y-gap-h;if(y<0)y=p.y+gap}else{x=p.x+gap;y=p.y-h/2;if(x+w>m.width)x=p.x-gap-w}
  // Keep it inside the map and on screen
  x=cl(x,0,m.width-w);y=cl(y,Math.max(0,pad-m.top),Math.min(m.height,vh-pad-m.top)-h);

@@ -90,7 +90,10 @@ html::-webkit-scrollbar-thumb:hover{background:linear-gradient(90deg,#3a3a44,#d6
 .edge .hit{fill:none;stroke:transparent;stroke-width:16;pointer-events:stroke;cursor:pointer}
 .map.dim .edge:not(.on) .hit{pointer-events:none}
 .edge.hov{filter:brightness(1.45)}
-.lpop{position:absolute;z-index:5;display:flex;gap:5px;padding:28px}
+.lpop{position:absolute;z-index:5;display:flex;gap:3px;padding:18px;pointer-events:none}
+/* Only the visible frame and the icons catch the pointer; the transparent outer 6px let clicks through to the line underneath */
+.lpop::after{content:"";position:absolute;inset:6px;z-index:-1;pointer-events:auto}
+.lpop img{pointer-events:auto}
 /* Pixel frame of the line's source profession (--frame, set in lpShow), on its own layer so pinning can brighten it without the icons */
 .lpop::before{content:"";position:absolute;inset:0;z-index:-1;border:24px solid transparent;border-image:var(--frame,var(--fn)) 12 round;image-rendering:pixelated;background:linear-gradient(180deg,rgba(6,6,20,.94),rgba(2,2,10,.94)) center/calc(100% - 24px) calc(100% - 24px) no-repeat border-box}
 .lpop.col{flex-direction:column}
