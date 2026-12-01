@@ -202,7 +202,7 @@ const hits=()=>{const live=[...ln.querySelectorAll('.edge')].filter(g=>cur?g.cla
     else if(sib.every(o=>{const v=Math.abs(o.ey-o.y0);return v>far+.5||v>far-.5&&o.i>g.i}))d='M'+g.x0+' '+g.y0+' H'+g.gx+' V'+g.ey+' H'+g.ex;
     else d='M'+g.gx+' '+(g.y0+(sib.some(o=>dir(o)===0)?s*8:0))+' V'+g.ey+' H'+g.ex}}
   h.setAttribute('d',d)})};
-const idle='<h2>Forever Profession Atlas</h2><p class="hint">All WoW Forever professions and how they are connected to each other.</p><p class="hint">Click a profession to see more details about what it consumes and produces, including additional connections with other professions, as well as camp features and late-game examples of what makes the profession stand out.</p>';
+const idle='<h2>Forever Profession Atlas</h2><p class="hint">All WoW Forever professions and how they are connected to each other.</p><p class="hint">Click a profession to see more details about what it consumes and produces, including additional connections with other professions, as well as camp features and late-game examples of what makes the profession stand out.</p><p class="hint">Hover over a connection to see the kind of items that move through it.</p>';
 const mark=id=>{
  const on=new Set([id]);
  ln.querySelectorAll('.edge').forEach(p=>{const opt=p.classList.contains('opt');const h=p.dataset.a===id||p.dataset.b===id;p.classList.toggle('on',h);p.classList.toggle('show',opt&&h);if(h){on.add(p.dataset.a);on.add(p.dataset.b)}});
