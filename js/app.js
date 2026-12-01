@@ -106,7 +106,7 @@ const draw=()=>{
  if(m.width<10)return;
  const R=id=>{const r=el(id).getBoundingClientRect();return{l:r.left-m.left,r:r.right-m.left,y:r.top-m.top+r.height/2}};
  const ec=[...new Set(E.map(e=>COL[e[0]]))];
- const defs='<defs>'+ec.map((c,i)=>'<marker id="m'+i+'" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="15" markerHeight="15" orient="auto-start-reverse"><path shape-rendering="crispEdges" d="M1 1L9 5L1 9z" fill="'+c+'" stroke="#000" stroke-width=".8"/></marker>').join('')+Object.keys(LS).filter(id=>LS[id].o).map(id=>'<symbol id="to-'+id+'" viewBox="0 0 16 16" overflow="visible">'+LS[id].o(COL[id])+'</symbol>').join('')+'</defs>';
+ const defs='<defs>'+ec.map((c,i)=>'<marker id="m'+i+'" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="15" markerHeight="15" orient="auto-start-reverse"><path shape-rendering="crispEdges" d="M1 1L9 5L1 9z" fill="'+c+'" stroke="#000" stroke-width=".8"/></marker>').join('')+Object.keys(LS).filter(id=>LS[id].o).map(id=>'<symbol id="to-'+id+'" viewBox="0 0 16 16" overflow="visible">'+LS[id].o(COL[id])+'</symbol>').join('')+Object.keys(ORN).map(id=>'<image id="oi-'+id+'" href="'+ORN[id]+'" x="-10" y="-10" width="20" height="20" style="image-rendering:pixelated"/>').join('')+'</defs>';
  ln.innerHTML=defs+[...E.filter(e=>e[2]),...E.filter(e=>!e[2])].map(([a,b,x,side,o,dy])=>{
   const A=R(a),B=R(b);let d;const c=COL[a];
   const q=8;
@@ -119,7 +119,7 @@ const draw=()=>{
   const sw=Math.max(2,Math.round(S.w));gl+='<path d="'+d+'" stroke="#000" stroke-width="'+(sw+2)+'" stroke-linecap="square" shape-rendering="crispEdges"'+dA+'/><path d="'+d+'" stroke="'+bc+'" stroke-width="'+sw+'" stroke-linecap="square" shape-rendering="crispEdges"'+dA+'/>';
   if(S.th&&!x)gl='<path d="'+d+'" stroke="'+S.th(c)+'" stroke-width="1.2"/>'+gl;
   if(S.in){const id2=S.idash||'';if(!x||!id2)gl+='<path d="'+d+'" stroke="'+S.in(c)+'" stroke-width="'+S.iw+'"'+(x&&!id2?' stroke-dasharray="10 7"':id2?' stroke-dasharray="'+id2+'"':'')+'/>'}
-  if(S.o){try{meas.setAttribute('d',d);const L=meas.getTotalLength(),P=22,T=20;for(let t=7;t<L-12;t+=P){const g=k=>meas.getPointAtLength(Math.max(0,Math.min(L,k)));const p=g(t),a1=Math.atan2(g(t+.5).y-g(t-.5).y,g(t+.5).x-g(t-.5).x),aa=Math.atan2(g(t-5).y-g(t-6).y,g(t-5).x-g(t-6).x),ab=Math.atan2(g(t+6).y-g(t+5).y,g(t+6).x-g(t+5).x);let df=Math.abs(aa-ab);if(df>Math.PI)df=2*Math.PI-df;if(df>.2)continue;gl+=(ORN[a]?'<image href="'+ORN[a]+'" style="image-rendering:pixelated"':'<use href="#to-'+a+'"')+' x="'+(-T/2)+'" y="'+(-T/2)+'" width="'+T+'" height="'+T+'" transform="translate('+p.x.toFixed(1)+' '+p.y.toFixed(1)+')'+(S.up?'':' rotate('+(a1*57.2958).toFixed(1)+')')+'"/>'}}catch(e){}}
+  if(S.o){try{meas.setAttribute('d',d);const L=meas.getTotalLength(),P=22,T=20;for(let t=7;t<L-12;t+=P){const g=k=>meas.getPointAtLength(Math.max(0,Math.min(L,k)));const p=g(t),a1=Math.atan2(g(t+.5).y-g(t-.5).y,g(t+.5).x-g(t-.5).x),aa=Math.atan2(g(t-5).y-g(t-6).y,g(t-5).x-g(t-6).x),ab=Math.atan2(g(t+6).y-g(t+5).y,g(t+6).x-g(t+5).x);let df=Math.abs(aa-ab);if(df>Math.PI)df=2*Math.PI-df;if(df>.2)continue;gl+=(ORN[a]?'<use href="#oi-'+a+'"':'<use href="#to-'+a+'" x="'+(-T/2)+'" y="'+(-T/2)+'" width="'+T+'" height="'+T+'"')+' transform="translate('+p.x.toFixed(1)+' '+p.y.toFixed(1)+')'+(S.up?'':' rotate('+(a1*57.2958).toFixed(1)+')')+'"/>'}}catch(e){}}
   return '<g class="edge'+(x?' opt':'')+'" data-a="'+a+'" data-b="'+b+'">'+gl+'<path class="mk" d="'+d+'" stroke="'+c+'" marker-end="url(#m'+ec.indexOf(c)+')"/></g>'}).join('');
  if(cur)mark(cur);
 };
@@ -139,7 +139,7 @@ const sel=id=>{
 };
 const clear=()=>{cur=null;aside.classList.remove('sel');aside.style.removeProperty('--k');aside.style.removeProperty('--frame');aside.style.removeProperty('--sk');panel.style.overflow='hidden';void panel.offsetHeight;panel.style.overflow='';map.classList.remove('dim');map.querySelectorAll('.on,.show').forEach(n=>n.classList.remove('on','show'));panel.innerHTML=idle};
 panel.innerHTML=idle;
-let pT=null,pRaf=0;
+let pT=null,pRaf=0;const rm=matchMedia('(prefers-reduced-motion: reduce)');
 const pStep=()=>{const cur=panel.scrollTop,d=pT-cur;if(Math.abs(d)<.5){panel.scrollTop=pT;pT=null;pRaf=0;return}panel.scrollTop=cur+d*.22;pRaf=requestAnimationFrame(pStep)};
 aside.addEventListener('wheel',e=>{
  if(e.ctrlKey)return;
@@ -148,14 +148,16 @@ aside.addEventListener('wheel',e=>{
  if(!dy||max<=0)return;
  if(pT===null)pT=panel.scrollTop;
  pT=Math.max(0,Math.min(max,pT+dy));
- if(matchMedia('(prefers-reduced-motion: reduce)').matches){panel.scrollTop=pT;pT=null;return}
+ if(rm.matches){panel.scrollTop=pT;pT=null;return}
  if(!pRaf)pRaf=requestAnimationFrame(pStep);
 },{passive:false});
 
 map.addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(b&&b.matches('button'))sel(b.dataset.id)});
 document.addEventListener('click',e=>{if(cur&&!e.target.closest('button[data-id]')&&!e.target.closest('.aside')&&true)clear()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&cur)clear()});
-const ro=new ResizeObserver(draw);ro.observe(map);
+let dRaf=0;const ro=new ResizeObserver(()=>{if(!dRaf)dRaf=requestAnimationFrame(()=>{dRaf=0;draw()})});ro.observe(map);
+// Pause card hover while the page scrolls, so cards sliding under the pointer don't repaint every frame
+let sT=0;addEventListener('scroll',()=>{if(!sT)document.documentElement.classList.add('scr');clearTimeout(sT);sT=setTimeout(()=>{sT=0;document.documentElement.classList.remove('scr')},150)},{passive:true});
 
 if(document.fonts)document.fonts.ready.then(draw);
 (async()=>{
