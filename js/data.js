@@ -63,7 +63,7 @@ const S=[
 {h:'Food',src:[['fish',1]],cr:[['cook','Stat food, drinks, campfires',1]]},
 {h:'Leather',src:[['skin',1]],cr:[['lw','Leather and mail armor, kits, bags',1]]}];
 const E=[['mining','bs'],['mining','eng'],['herb','alch'],['herb','fa'],['skin','lw'],['fish','cook'],['cloth','tail'],['de','ench'],
-['cloth','fa',1],['meat','cook',0,'L',0,-14],['mining','ench',1],['mining','alch',1],['skin','bs',1],['skin','eng',1],['skin','tail',1],
+['cloth','fa',0,'L',0,14],['meat','cook',0,'L',0,-14],['mining','ench',1],['mining','alch',1],['skin','bs',1],['skin','eng',1],['skin','tail',1],
 ['bs','ench',1,'R',54,0],['tail','ench',1,'R',24,-14],['lw','ench',1,'R',40,14],['alch','eng',1,'R',24,0],['alch','bs',1,'R',24,12]];
 const LANE={mining:26,cloth:38,meat:38,skin:38};
 const COL={mining:"#d4783c",herb:"#6cc94a",skin:"#d9bf94",fish:"#4aa8e8",cloth:"#e6dcc3",meat:"#ef8f78",de:"#c8b8ff",bs:"#9fb3c8",eng:"#e8e04a",alch:"#2fd1b0",fa:"#e5484d",lw:"#b9824f",cook:"#f5b041",tail:"#e88ac8",ench:"#9b6bff"};
